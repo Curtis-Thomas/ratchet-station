@@ -15,7 +15,7 @@ Local and test builds use fixed dummy flags like `RATCHET{dummy-a01-local-practi
 
 ```bash
 docker build -f packages/station/Dockerfile -t ratchet-station .
-docker run --rm -p 8080:8080 -e COMMANDER_PIN=1234 ratchet-station
+docker run --rm -p 8080:8080 -e NODE_ENV=development -e COMMANDER_PIN=1234 ratchet-station
 ```
 
 ## Tests
