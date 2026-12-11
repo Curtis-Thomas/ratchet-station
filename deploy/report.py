@@ -44,7 +44,8 @@ WATCHED_DIRS = [
     "/etc/systemd/system",
     "/var/spool/cron/crontabs",
 ]
-EXPECTED_PUBLIC_PORTS = {22, 80, 443}
+# DHCP (68) and DHCPv6 (546) are the host's own network clients.
+EXPECTED_PUBLIC_PORTS = {"tcp": {22, 80, 443}, "udp": {68, 443, 546}}
 EXPECTED_SSH_USERS = {"root", "ratchet", "monitor"}
 EXPECTED_STATION_PROC = re.compile(r"(^|/)(dumb-init|node)(\s|$)")
 WINDOW = "24h"
@@ -161,6 +162,7 @@ def parse_ss(text):
         parts = line.split()
         if len(parts) < 5:
             continue
+        proto = parts[0]
         local = parts[4]
         host, _, port = local.rpartition(":")
         if not port.isdigit():
@@ -168,8 +170,11 @@ def parse_ss(text):
         host = host.strip("[]")
         if host.startswith("127.") or host == "::1" or "%lo" in host:
             continue
-        public.add(int(port))
-    unexpected = sorted(public - EXPECTED_PUBLIC_PORTS)
+        public.add(f"{proto}/{port}")
+    unexpected = sorted(
+        p for p in public
+        if int(p.split("/")[1]) not in EXPECTED_PUBLIC_PORTS.get(p.split("/")[0], set())
+    )
     return {
         "publicPorts": sorted(public),
         "unexpected": unexpected,
@@ -408,6 +413,9 @@ tcp LISTEN 0 4096 [::]:80 [::]:*
 tcp LISTEN 0 128 0.0.0.0:22 0.0.0.0:*
 tcp LISTEN 0 4096 127.0.0.53%lo:53 0.0.0.0:*
 tcp LISTEN 0 5 0.0.0.0:4444 0.0.0.0:*
+udp UNCONN 0 0 46.62.211.7%eth0:68 0.0.0.0:*
+udp UNCONN 0 0 [::1]:323 [::]:*
+udp UNCONN 0 0 0.0.0.0:5353 0.0.0.0:*
 """
 
 FIXTURE_TOP = """\
@@ -434,7 +442,8 @@ def selftest():
     assert c["topPaths"][0][0] in ("/api/cargo", "/api/auth/pin", "/"), c
 
     p = parse_ss(FIXTURE_SS)
-    assert p["publicPorts"] == [22, 80, 443, 4444] and p["unexpected"] == [4444], p
+    assert p["unexpected"] == ["tcp/4444", "udp/5353"], p
+    assert "udp/68" in p["publicPorts"] and "udp/323" not in p["publicPorts"], p
 
     t = parse_top(FIXTURE_TOP)
     assert t["count"] == 4 and len(t["unexpected"]) == 1 and "nc -l" in t["unexpected"][0], t

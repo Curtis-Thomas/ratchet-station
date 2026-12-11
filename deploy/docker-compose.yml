@@ -58,6 +58,13 @@ services:
 networks:
   edge:
     driver: bridge
+    # IPv6 on the edge network lets Docker forward IPv6 clients with their real
+    # address. Without it, docker-proxy relays them and every IPv6 visitor
+    # appears as the bridge gateway (one shared rate-limit bucket).
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd52:7a7c:5e7a::/64
   frontier:
     driver: bridge
     internal: true

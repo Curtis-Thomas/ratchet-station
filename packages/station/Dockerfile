@@ -4,7 +4,8 @@
 #   docker build -f packages/station/Dockerfile -t ratchet-station .
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
-RUN corepack enable
+# Node 25+ no longer ships corepack, so install the pinned pnpm with npm.
+RUN npm install -g pnpm@12.26.0
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json tsconfig.base.json ./
 COPY packages/station/package.json packages/station/
 RUN pnpm install --filter @ratchet-station/station... --frozen-lockfile
