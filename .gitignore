@@ -19,7 +19,6 @@ deploy/*.local.*
 # local station data
 *.sqlite
 *.sqlite-journal
-data/
 
 # logs
 *.log

@@ -1,0 +1,40 @@
+{
+  "frontierUrl": null,
+  "versions": [
+    {
+      "version": "v1",
+      "status": "frontier",
+      "launchedAt": null,
+      "flags": [
+        {
+          "id": "a07",
+          "owasp": "A07:2025",
+          "category": "Authentication Failures",
+          "target": "Bridge access",
+          "difficulty": "medium",
+          "sha256": null,
+          "firstBlood": null
+        },
+        {
+          "id": "a01",
+          "owasp": "A01:2025",
+          "category": "Broken Access Control",
+          "target": "Crew records",
+          "difficulty": "easy",
+          "sha256": null,
+          "firstBlood": null
+        },
+        {
+          "id": "a05",
+          "owasp": "A05:2025",
+          "category": "Injection",
+          "target": "Cargo manifest",
+          "difficulty": "easy",
+          "sha256": null,
+          "firstBlood": null
+        }
+      ]
+    }
+  ],
+  "legends": []
+}
