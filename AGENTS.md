@@ -28,7 +28,8 @@ ratchet-station/
 
 ## The rules that matter most
 
-1. **Vulnerabilities are intentional.** Never "fix" a vulnerability in the frontier version unless the task is a `/patch` for a verified claim. CodeQL and linters will flag them; that is expected. Mark each intentional vulnerability with a `// RATCHET-VULN: <owasp-id> <short name>` comment, so tooling and humans can tell them from accidental bugs.
+1. **Vulnerabilities are intentional.** Never "fix" a vulnerability in the frontier version unless the task is a `/patch` for a verified claim. CodeQL and linters will flag them; that is expected.
+1. **No spoilers in public files.** The repo is public, so nothing committed may point at a frontier vulnerability: no marker comments, no exploit tests, no hints in commit messages, PR titles or docs. The vulnerability register and exploit proofs live in the gitignored `packages/station/private/` folder (`VULNS.md`, `exploits.test.ts`). When a vulnerability is patched, its proof becomes a public regression test and its entry moves to "Retired".
 2. **Unintended vulnerabilities are bugs.** Anything that would let a player reach a flag without the intended vulnerability, or reach outside the container, must be reported to the maintainer, not left in.
 3. **Production flags never enter the repo, CI, logs or an agent's context.** Code reads flags from environment variables. Local and test builds use dummy flags such as `RATCHET{dummy-a01}`.
 4. **Every patch ships with a regression test** that reproduces the claimed exploit and now fails to get the flag.

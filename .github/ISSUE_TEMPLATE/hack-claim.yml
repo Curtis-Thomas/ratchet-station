@@ -23,7 +23,7 @@ body:
     attributes:
       label: Which flag?
       options:
-        - A01 Broken Access Control (crew records / airlock)
+        - A01 Broken Access Control (crew records)
         - A05 Injection (cargo manifest)
         - A07 Authentication Failures (crew login)
         - Something else (unintended vulnerability)

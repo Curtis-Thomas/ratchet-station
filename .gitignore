@@ -40,3 +40,7 @@ playwright-report/
 test-results/
 blob-report/
 playwright/.cache/
+
+# Spoilers: the vulnerability register and exploit proofs for unpatched
+# versions. Kept locally (and in a private backup), never in this repo.
+packages/station/private/
