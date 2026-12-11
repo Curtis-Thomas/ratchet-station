@@ -4,27 +4,55 @@ The project site deploys itself to GitHub Pages from `main`. This guide covers t
 
 ## 1. Create the server (once)
 
-1. In Hetzner Cloud, create a server: **CX22** (or the smallest current x86 plan), Ubuntu 24.04 LTS, your SSH key, IPv4 + IPv6.
+1. In Hetzner Cloud, create a server: Shared Resources **CPX02** (1 vCPU, 1 GB; the station is capped at 0.75 CPU and 256 MB, and you can resize later), Ubuntu 24.04, public IPv4 + IPv6, **your admin SSH key**, no volumes, no backups (the server is disposable: code is in git and flags rotate on every deploy). Paste the cloud config below. Name it `ratchet-frontier`.
 2. Attach a **Hetzner Cloud Firewall**. It runs outside the server, so Docker cannot bypass it:
    - inbound TCP **22** from your own IP only;
    - inbound TCP **80** and **443** from anywhere (80 is only for Let's Encrypt and redirects);
-   - nothing else.
+   - nothing else. Outbound stays open for updates, image pulls and certificates; the station container's own outbound access is blocked inside Docker.
 3. Point DNS at the server: an `A` (and `AAAA`) record for the frontier hostname, for example `frontier.ratchetstation.dev`.
 
-## 2. Prepare the host (once)
+Cloud config (replace the key with your admin public key):
+
+```yaml
+#cloud-config
+package_update: true
+package_upgrade: true
+packages: [docker.io, docker-buildx, docker-compose-v2, git, unattended-upgrades]
+users:
+  - default
+  - name: ratchet
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAA... ratchet-admin
+ssh_pwauth: false
+swap:
+  filename: /swapfile
+  size: 2G
+runcmd:
+  - usermod -aG docker ratchet
+  - systemctl enable --now docker
+  - systemctl enable --now unattended-upgrades
+```
+
+It does what step 2 would otherwise do by hand. Wait about three minutes after boot, then `ssh ratchet@<server-ip>` and `docker ps` (an empty table means it's ready).
+
+## 2. Prepare the host (only without the cloud config)
 
 ```bash
 ssh root@<server-ip>
 apt-get update && apt-get -y upgrade
-apt-get install -y unattended-upgrades docker.io docker-compose-v2 git
+apt-get install -y unattended-upgrades docker.io docker-buildx docker-compose-v2 git
 dpkg-reconfigure -plow unattended-upgrades
 # SSH: keys only
 sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
 systemctl restart ssh
 adduser --disabled-password --gecos "" ratchet && usermod -aG docker ratchet
+install -d -o ratchet -g ratchet -m 700 /home/ratchet/.ssh
+cp ~/.ssh/authorized_keys /home/ratchet/.ssh/ && chown ratchet:ratchet /home/ratchet/.ssh/authorized_keys
 ```
 
-Everything below runs as `ratchet`.
+Everything in step 3 runs as `ratchet`.
 
 ## 3. Deploy a version
 
@@ -37,6 +65,17 @@ deploy/verify.sh
 ```
 
 `new-flags.sh` prints the SHA-256 of each new flag. Publish those hashes in the release notes for the version (the site's deploy record) so anyone can check a claimed flag. **Never publish or paste the flags themselves**, and never copy `deploy/.env` off the server.
+
+## Monitoring for /today (once, and after `deploy/report.py` changes)
+
+The maintainer's laptop has a separate, read-only `ratchet-monitor` key. On the host it is forced to run one script, `deploy/report.py` installed as `/usr/local/bin/ratchet-report`: no shell, no forwarding, no arguments. The report covers host health, the containers, unexpected processes in the station, 24 hours of traffic, SSH logins, public ports, and changes to watched system files since a baseline. It never reads `deploy/.env`.
+
+```bash
+# on the host, from the checkout (as root or with sudo)
+sudo deploy/install-monitor.sh "ssh-ed25519 AAAA... ratchet-monitor"
+```
+
+Then `ssh ratchet-monitor` from the laptop prints the JSON report, and `/today` includes it. After a change you made on purpose to a watched file (users, sudoers, SSH config, cron, systemd units), accept it with `sudo ratchet-report --rebaseline`.
 
 ## 4. Ship the next version
 

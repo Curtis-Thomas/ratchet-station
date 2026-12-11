@@ -23,6 +23,7 @@
       "Bash(git branch *)",
       "Bash(node .claude/skills/today/gather.mjs)",
       "Bash(node .claude/skills/today/gather.mjs --commit-snapshot)",
+      "Bash(node .claude/skills/today/gather.mjs --host)",
       "Bash(gh release view *)",
       "Bash(gh pr checks *)",
       "Bash(git worktree *)"

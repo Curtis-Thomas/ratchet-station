@@ -12,6 +12,6 @@
 	reverse_proxy station:8080
 	log {
 		output stdout
-		format console
+		format json
 	}
 }

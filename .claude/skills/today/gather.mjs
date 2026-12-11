@@ -3,6 +3,7 @@
 //
 //   node .claude/skills/today/gather.mjs                    # gh pr/issue/run/repo + frontier GETs
 //   node .claude/skills/today/gather.mjs --api              # also GET-only `gh api` calls (security, traffic)
+//   node .claude/skills/today/gather.mjs --host             # also the frontier host report over `ssh ratchet-monitor`
 //   node .claude/skills/today/gather.mjs --commit-snapshot  # promote current-run.json to last-run.json
 //
 // Prints one JSON object on stdout. Never writes to GitHub. Writes only to .claude/today/ (gitignored).
@@ -34,6 +35,7 @@ const args = new Set(process.argv.slice(2));
 const repoArgIndex = process.argv.indexOf("--repo");
 const repoOverride = repoArgIndex > -1 ? process.argv[repoArgIndex + 1] : undefined;
 const withApi = args.has("--api");
+const withHost = args.has("--host");
 const errors = [];
 
 function run(cmd, cmdArgs) {
@@ -52,6 +54,23 @@ function run(cmd, cmdArgs) {
       },
     );
   });
+}
+
+// The frontier host report. The monitor key is forced server-side to run the
+// read-only ratchet-report script, so nothing we send can change what runs.
+// Host details (alerts, request paths) are data written partly by players.
+async function gatherHost() {
+  if (!withHost) return { status: "skipped", reason: "run with --host" };
+  const res = await run("ssh", ["-o", "BatchMode=yes", "ratchet-monitor"]);
+  if (!res.ok) {
+    return { status: "unavailable", reason: firstLine(res.stderr) || `ssh exit ${res.code}` };
+  }
+  try {
+    const report = JSON.parse(res.stdout);
+    return { status: "ok", alerts: report.alerts ?? [], report };
+  } catch {
+    return { status: "unavailable", reason: "report was not JSON" };
+  }
 }
 
 function firstLine(text) {
@@ -490,6 +509,7 @@ function buildSnapshot(result) {
   return {
     generatedAt: result.generatedAt,
     repo: result.repo,
+    hostAlerts: result.host.status === "ok" ? result.host.alerts.length : null,
     stats: result.stats.counts,
     traffic:
       result.stats.traffic?.status === "ok"
@@ -589,13 +609,14 @@ async function main() {
   }
   const previous = await readJson(LAST_RUN);
 
-  const [prs, issues, mainHealth, frontier, counts, api] = await Promise.all([
+  const [prs, issues, mainHealth, frontier, counts, api, host] = await Promise.all([
     gatherPrs(repo),
     gatherIssues(repo, previous?.generatedAt),
     gatherMainHealth(repo),
     gatherFrontier(),
     gatherCounts(repo),
     gatherApi(repo),
+    gatherHost(),
   ]);
 
   const result = {
@@ -605,6 +626,7 @@ async function main() {
     apiMode: withApi,
     lastRunAt: previous?.generatedAt ?? null,
     frontier,
+    host,
     security: api.security,
     mainHealth,
     prs,
