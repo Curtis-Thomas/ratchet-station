@@ -1,0 +1,38 @@
+name: Write-up of a retired version
+description: Share a walkthrough of a patched version, for people learning on the old levels.
+title: "Write-up: v<version> <category>"
+labels: ["type:writeup", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only for **retired** (patched) versions. Do not post walkthroughs of the current frontier; claim it instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: v1
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category or flag
+      placeholder: A05 Injection
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to your write-up (blog, gist, video), or leave empty and write it below
+  - type: textarea
+    id: body
+    attributes:
+      label: Write-up
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Publishing
+      options:
+        - label: I am fine with this being linked from the station site.
+          required: true

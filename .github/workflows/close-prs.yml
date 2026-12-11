@@ -1,0 +1,37 @@
+name: Issues only
+
+# Ratchet Station is changed only by the maintainer. Contributions arrive as
+# issues (hack claims, challenge ideas, write-ups, game bugs). This workflow
+# politely closes pull requests from anyone else.
+#
+# pull_request_target runs in the base repo's context, so it never checks out
+# or runs the PR's code. It only calls the GitHub API.
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  close:
+    if: >-
+      github.event.pull_request.user.login != 'Curtis-Thomas' &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Close with a pointer to the issue forms
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          gh pr close "$PR_URL" --comment "Thanks for this, @${AUTHOR}! Ratchet Station takes contributions as **issues**, not pull requests: only the maintainer changes the code, so every patch stays part of the game.
+
+          - Found a vulnerability on the live frontier? Open a [hack claim](https://github.com/${GITHUB_REPOSITORY}/issues/new?template=hack-claim.yml).
+          - Have an idea for a new level? Open a [challenge idea](https://github.com/${GITHUB_REPOSITORY}/issues/new?template=challenge-idea.yml).
+          - Something broken in the site or setup? Open a [game bug](https://github.com/${GITHUB_REPOSITORY}/issues/new?template=game-bug.yml).
+
+          See [CONTRIBUTING.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CONTRIBUTING.md) for how credit works."

@@ -1,0 +1,73 @@
+name: Hack claim
+description: You captured a flag on the live frontier. Claim it here; the earliest valid claim wins.
+title: "Claim: v<version> <category> by <your handle>"
+labels: ["type:hack-claim", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nice work. Claims are public, and the **issue's creation time** decides who was first, so submit as soon as you have the flag; you can add detail in a comment afterwards.
+
+        Only flags taken from the **live frontier** count. Flags from a local copy are dummies and will not verify.
+        Your attack must have stayed within the [rules of engagement](https://github.com/Curtis-Thomas/ratchet-station/blob/main/RULES.md). Claims that relied on out-of-scope techniques (attacking the server, the host, denial of service, other players) are void.
+  - type: input
+    id: version
+    attributes:
+      label: Frontier version
+      description: Shown in the station footer and at /api/version, e.g. v1.
+      placeholder: v1
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Which flag?
+      options:
+        - A01 Broken Access Control (crew records / airlock)
+        - A05 Injection (cargo manifest)
+        - A07 Authentication Failures (crew login)
+        - Something else (unintended vulnerability)
+    validations:
+      required: true
+  - type: input
+    id: flag
+    attributes:
+      label: Flag
+      description: The full flag string, e.g. RATCHET{...}
+    validations:
+      required: true
+  - type: input
+    id: captured-at
+    attributes:
+      label: When did you capture it? (UTC)
+      placeholder: 2027-01-15 14:32 UTC
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact requests or payloads. The maintainer reproduces these against the version that was live.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: writeup
+    attributes:
+      label: Write-up
+      description: How you found it and why it works. This goes into the hall of fame and the patch notes.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: How would you patch it? (optional)
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Rules
+      options:
+        - label: I stayed within the rules of engagement and only attacked the station app.
+          required: true
+        - label: I am fine with my handle and this write-up being published in the hall of fame.
+          required: true

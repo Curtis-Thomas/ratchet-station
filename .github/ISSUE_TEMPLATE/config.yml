@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Rules of engagement
+    url: https://github.com/Curtis-Thomas/ratchet-station/blob/main/RULES.md
+    about: Read these before attacking the frontier. Only the station app is in scope.
+  - name: Report a real security problem (server, hosting, CI, this repo)
+    url: https://github.com/Curtis-Thomas/ratchet-station/security/advisories/new
+    about: Anything outside the game goes here, privately. Do not open a public issue.

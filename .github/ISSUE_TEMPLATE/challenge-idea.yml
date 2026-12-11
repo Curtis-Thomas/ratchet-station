@@ -1,0 +1,44 @@
+name: Challenge idea
+description: Suggest a new vulnerability, level or OWASP category for a future version.
+title: "Idea: "
+labels: ["type:challenge-idea", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good ideas shape the next versions of the station. Accepted ideas are credited in the release notes.
+  - type: dropdown
+    id: category
+    attributes:
+      label: OWASP Top 10 (2025) category
+      options:
+        - A01 Broken Access Control
+        - A02 Security Misconfiguration
+        - A03 Software Supply Chain Failures
+        - A04 Cryptographic Failures
+        - A05 Injection
+        - A06 Insecure Design
+        - A07 Authentication Failures
+        - A08 Software or Data Integrity Failures
+        - A09 Security Logging and Alerting Failures
+        - A10 Mishandling of Exceptional Conditions
+        - Not OWASP / other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What is vulnerable, where does it live in the station, and what does the attacker get?
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Intended difficulty
+      options: [Easy, Medium, Hard, Insane]
+  - type: textarea
+    id: references
+    attributes:
+      label: References (optional)
+      description: CVEs, write-ups or articles that inspired it.

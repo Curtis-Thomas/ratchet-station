@@ -1,0 +1,23 @@
+{
+  "name": "ratchet-station",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An open-source hacking target that only gets tighter: you hack it, we patch it, the next version is harder.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "typescript": "^7.0.2"
+  }
+}
