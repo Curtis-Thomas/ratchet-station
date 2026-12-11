@@ -1,10 +1,10 @@
 {
-  "frontierUrl": null,
+  "frontierUrl": "https://frontier.ratchetstation.dev",
   "versions": [
     {
       "version": "v1",
       "status": "frontier",
-      "launchedAt": null,
+      "launchedAt": "2026-12-11T17:54:00Z",
       "flags": [
         {
           "id": "a07",
@@ -12,7 +12,7 @@
           "category": "Authentication Failures",
           "target": "Bridge access",
           "difficulty": "medium",
-          "sha256": null,
+          "sha256": "4e7dab8b9407e3bd0983f6024d91f7c443a73addf71570f4d1451ff3c6d83c4e",
           "firstBlood": null
         },
         {
@@ -21,7 +21,7 @@
           "category": "Broken Access Control",
           "target": "Crew records",
           "difficulty": "easy",
-          "sha256": null,
+          "sha256": "e0affd83fd013c25975b1c38f3193650d4691ece5732fe51e977b25fe77b43dd",
           "firstBlood": null
         },
         {
@@ -30,7 +30,7 @@
           "category": "Injection",
           "target": "Cargo manifest",
           "difficulty": "easy",
-          "sha256": null,
+          "sha256": "ea4a5bf6f074a61786df6d7922c87d3032e0e6163931783eb981beea1d0e9725",
           "firstBlood": null
         }
       ]
