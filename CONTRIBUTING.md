@@ -1,6 +1,6 @@
 # Contributing to Ratchet Station
 
-Ratchet Station grows through its players. You hack it, and the maintainer patches it, so every version is harder than the one before. **Contributions arrive as issues, not pull requests.** Only the maintainer changes the code, so every patch stays part of the game. Pull requests from others are closed automatically with a pointer back here.
+Ratchet Station grows through its players. You hack it, and the maintainer patches it, so every version is harder than the one before. **Contributions arrive as issues, not pull requests.** Only the maintainer changes the code, so every patch stays part of the game. Pull requests from others are closed automatically (within about 15 minutes) with a pointer back here.
 
 ## Ways to contribute
 
