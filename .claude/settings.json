@@ -20,7 +20,12 @@
       "Bash(git diff *)",
       "Bash(git log *)",
       "Bash(git show *)",
-      "Bash(git branch *)"
+      "Bash(git branch *)",
+      "Bash(node .claude/skills/today/gather.mjs)",
+      "Bash(node .claude/skills/today/gather.mjs --commit-snapshot)",
+      "Bash(gh release view *)",
+      "Bash(gh pr checks *)",
+      "Bash(git worktree *)"
     ],
     "ask": [
       "Bash(gh api *)",
@@ -41,7 +46,8 @@
       "Bash(git push *)",
       "Bash(ssh *)",
       "Bash(scp *)",
-      "Bash(docker push *)"
+      "Bash(docker push *)",
+      "Bash(node .claude/skills/today/gather.mjs --api)"
     ],
     "deny": [
       "Read(.env)",
