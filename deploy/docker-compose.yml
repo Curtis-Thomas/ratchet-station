@@ -20,6 +20,11 @@ services:
       SECURE_COOKIES: "1"
       RESET_MINUTES: "180"
     networks: [frontier]
+    logging: &logging
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
     read_only: true
     tmpfs:
       - /tmp:size=16m
@@ -33,7 +38,11 @@ services:
     image: caddy:2
     restart: always
     depends_on: [station]
-    env_file: .env
+    # Only the domain: the proxy never sees flags or the PIN. Compose reads
+    # FRONTIER_DOMAIN from deploy/.env for this substitution.
+    environment:
+      FRONTIER_DOMAIN: ${FRONTIER_DOMAIN}
+    logging: *logging
     ports:
       - "80:80"
       - "443:443"

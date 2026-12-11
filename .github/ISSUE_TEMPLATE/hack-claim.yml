@@ -25,7 +25,7 @@ body:
       options:
         - A01 Broken Access Control (crew records)
         - A05 Injection (cargo manifest)
-        - A07 Authentication Failures (crew login)
+        - A07 Authentication Failures (bridge access)
         - Something else (unintended vulnerability)
     validations:
       required: true

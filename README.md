@@ -20,7 +20,7 @@ A version that holds for 90 days is declared **hardened**. Whoever breaks a hard
 
 | Flag | OWASP 2025 | Where |
 | --- | --- | --- |
-| Crew login | A07 Authentication Failures | The station's crew sign-in |
+| Bridge access | A07 Authentication Failures | The commander's console |
 | Crew records | A01 Broken Access Control | Records you shouldn't be able to read |
 | Cargo manifest | A05 Injection | The cargo search |
 

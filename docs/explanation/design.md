@@ -41,7 +41,7 @@ Attacks are limited to the station application (see [`RULES.md`](../../RULES.md)
 - Read-only root filesystem; a small tmpfs for scratch; the database is rebuilt from a seed on every reset.
 - CPU, memory and process-count limits.
 - Automatic reset every few hours, and on every deploy.
-- The host firewall allows only 443 (plus SSH restricted to the maintainer's key and IP).
+- A Hetzner Cloud Firewall, outside the server (so Docker can't bypass it), allows only 443, 80 for certificates and redirects, and SSH from the maintainer's IP with key login only.
 
 ## Contribution model
 

@@ -30,13 +30,25 @@ export class Sessions {
   readonly #sessions = new Map<string, Session>();
   readonly #ttlMs: number;
   readonly #max: number;
+  readonly #perCrew: number;
 
-  constructor(ttlMs = 8 * 60 * 60 * 1000, max = 20_000) {
+  constructor(ttlMs = 8 * 60 * 60 * 1000, max = 20_000, perCrew = 200) {
     this.#ttlMs = ttlMs;
     this.#max = max;
+    this.#perCrew = perCrew;
   }
 
   create(crewId: number): string {
+    // Each crew member keeps at most #perCrew sessions, so logging in many times
+    // as one account cannot evict everybody else's sessions.
+    let mine = 0;
+    let oldestMine: string | undefined;
+    for (const [token, session] of this.#sessions) {
+      if (session.crewId !== crewId) continue;
+      mine += 1;
+      oldestMine ??= token;
+    }
+    if (mine >= this.#perCrew && oldestMine !== undefined) this.#sessions.delete(oldestMine);
     if (this.#sessions.size >= this.#max) this.#sweep();
     if (this.#sessions.size >= this.#max) {
       const oldest = this.#sessions.keys().next().value;
@@ -83,7 +95,8 @@ export class RateLimiter {
   }
 
   /** Records a hit for key. Returns false once the key is over its limit. */
-  hit(key: string): boolean {
+  hit(rawKey: string): boolean {
+    const key = rawKey.slice(0, 64);
     const now = Date.now();
     const entry = this.#hits.get(key);
     if (!entry || entry.resetAt < now) {

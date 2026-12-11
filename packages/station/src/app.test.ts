@@ -94,7 +94,7 @@ describe("accounts", () => {
     const res = await request("/api/login", json({ callsign: "milo", password: "correct horse" }));
     const cookie = cookieFrom(res);
     expect((await request("/api/me", { headers: { cookie } })).status).toBe(200);
-    await request("/api/logout", { method: "POST", headers: { cookie } });
+    await request("/api/logout", json({}, { cookie }));
     expect((await request("/api/me", { headers: { cookie } })).status).toBe(401);
   });
 

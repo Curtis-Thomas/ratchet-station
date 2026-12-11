@@ -45,6 +45,8 @@ export function createApp(config: StationConfig): StationApp {
   const pinLimiter = new RateLimiter(5, 60_000);
   const loginLimiter = new RateLimiter(20, 60_000);
   const registerLimiter = new RateLimiter(10, 10 * 60_000);
+  const cargoLimiter = new RateLimiter(60, 10_000);
+  const cargoInFlight = new Set<string>();
   const flagHashes = {
     a01: sha256(config.flags.a01),
     a05: sha256(config.flags.a05),
@@ -61,6 +63,12 @@ export function createApp(config: StationConfig): StationApp {
     );
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "no-referrer");
+  });
+  app.use("/api/*", async (c, next) => {
+    if (c.req.method === "POST" && !c.req.header("content-type")?.startsWith("application/json")) {
+      return c.json({ error: "Send JSON (Content-Type: application/json)." }, 415);
+    }
+    return next();
   });
   app.use(
     "/api/*",
@@ -79,6 +87,13 @@ export function createApp(config: StationConfig): StationApp {
       if (last) return last;
     }
     return socketAddress(c);
+  }
+
+  /** Rate-limit key: the client address, with IPv6 grouped by /64. */
+  function clientKey(c: Ctx): string {
+    const address = clientAddress(c).slice(0, 64);
+    if (!address.includes(":") || address.startsWith("::ffff:")) return address;
+    return address.split(":").slice(0, 4).join(":");
   }
 
   function bridgeClientKey(c: Ctx): string {
@@ -161,7 +176,7 @@ export function createApp(config: StationConfig): StationApp {
 
   // Accounts
   app.post("/api/register", async (c) => {
-    if (!registerLimiter.hit(clientAddress(c))) {
+    if (!registerLimiter.hit(clientKey(c))) {
       return c.json({ error: "Too many registrations. Try again later." }, 429);
     }
     const body = await readBody(c);
@@ -175,7 +190,12 @@ export function createApp(config: StationConfig): StationApp {
     }
     const count = Number(station.crew.prepare("SELECT COUNT(*) AS n FROM crew").get()?.n ?? 0);
     if (count >= config.maxCrew) {
-      return c.json({ error: "The station is at capacity. It resets soon." }, 503);
+      // Recycle the oldest visitor account rather than locking new players out.
+      station.crew
+        .prepare(
+          "DELETE FROM crew WHERE id = (SELECT id FROM crew WHERE role = 'visitor' ORDER BY id LIMIT 1)",
+        )
+        .run();
     }
     try {
       const result = station.crew
@@ -191,7 +211,7 @@ export function createApp(config: StationConfig): StationApp {
   });
 
   app.post("/api/login", async (c) => {
-    if (!loginLimiter.hit(clientAddress(c))) {
+    if (!loginLimiter.hit(clientKey(c))) {
       return c.json({ error: "Too many sign-in attempts. Try again later." }, 429);
     }
     const body = await readBody(c);
@@ -254,7 +274,17 @@ export function createApp(config: StationConfig): StationApp {
     const q = c.req.query("q") ?? "";
     if (q.length > 200) return c.json({ error: "Search is limited to 200 characters." }, 400);
     const sql = `SELECT code, description, origin, destination, mass_kg FROM cargo WHERE classified = 0 AND (code LIKE '%${q}%' OR description LIKE '%${q}%') ORDER BY code LIMIT 50`;
-    const result = await manifest.query(sql);
+    const key = clientKey(c);
+    if (cargoInFlight.has(key) || !cargoLimiter.hit(key)) {
+      return c.json({ error: "One manifest search at a time, please." }, 429);
+    }
+    cargoInFlight.add(key);
+    let result: Awaited<ReturnType<typeof manifest.query>>;
+    try {
+      result = await manifest.query(sql);
+    } finally {
+      cargoInFlight.delete(key);
+    }
     if ("error" in result) {
       return c.json({ error: "Manifest query failed", detail: result.error }, 500);
     }
@@ -274,7 +304,7 @@ export function createApp(config: StationConfig): StationApp {
   return {
     app,
     close: async () => {
-      await manifest.close();
+      manifest.close();
       station.crew.close();
     },
   };

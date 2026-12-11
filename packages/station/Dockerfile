@@ -8,7 +8,8 @@ RUN corepack enable
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json tsconfig.base.json ./
 COPY packages/station/package.json packages/station/
 RUN pnpm install --filter @ratchet-station/station... --frozen-lockfile
-COPY packages/station packages/station
+COPY packages/station/tsconfig.json packages/station/tsconfig.build.json packages/station/
+COPY packages/station/src packages/station/src
 RUN pnpm --filter @ratchet-station/station build \
   && pnpm --filter @ratchet-station/station --prod deploy /out
 

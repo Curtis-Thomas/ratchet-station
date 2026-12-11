@@ -58,7 +58,7 @@ for (const form of document.querySelectorAll("form[data-endpoint]")) {
 }
 
 const logout = $("#logout");
-if (logout) logout.addEventListener("click", async () => { await api("/api/logout", { method: "POST" }); location.href = "/"; });
+if (logout) logout.addEventListener("click", async () => { await api("/api/logout", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }); location.href = "/"; });
 
 const roster = $("#roster");
 if (roster) {

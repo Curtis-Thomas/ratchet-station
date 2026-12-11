@@ -1,11 +1,6 @@
-# X-Forwarded-For handling is part of the game design, so be precise here.
-#
-# Caddy normally discards an X-Forwarded-For header sent by an untrusted client.
-# Trusting every source makes Caddy keep the client's header and APPEND the real
-# peer address. The station then sees "whatever-the-client-sent, real-ip":
-#   - the rightmost entry is the real client (the app's own rate limits use it);
-#   - entries to the left are client-controlled.
-# Changing this changes the challenges. Re-run deploy/verify.sh after any edit.
+# Caddy appends the real client address to X-Forwarded-For; the station reads
+# the rightmost entry (TRUST_PROXY=1). Don't change the proxy headers without
+# re-running the station's tests and the launch checklist.
 {
 	servers {
 		trusted_proxies static 0.0.0.0/0 ::/0
