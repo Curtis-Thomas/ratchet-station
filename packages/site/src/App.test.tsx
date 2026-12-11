@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
+import raw from "./data/frontier.json";
 
 describe("App", () => {
   const html = renderToString(<App now={new Date("2027-01-01T00:00:00Z")} />);
@@ -21,7 +22,14 @@ describe("App", () => {
       expect(html).toContain(`template=${t}.yml`);
   });
 
-  it("does not offer an attack link before launch", () => {
-    expect(html).toContain("Frontier launching soon");
+  // Follows the live record: before launch there is no attack link, after it
+  // the button points at the frontier.
+  it("offers the attack link only once the frontier is live", () => {
+    if (raw.frontierUrl) {
+      expect(html).toContain(`href="${raw.frontierUrl}"`);
+      expect(html).not.toContain("Frontier launching soon");
+    } else {
+      expect(html).toContain("Frontier launching soon");
+    }
   });
 });
