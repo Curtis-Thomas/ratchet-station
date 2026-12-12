@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  Source of public/og.png (the og:image and the GitHub social preview), 1280x640.
+  Re-render after editing, from packages/site:
+    msedge --headless --hide-scrollbars --window-size=1280,640 --screenshot=public/og.png og/og.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 640px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        color: #d9e3f4;
+        font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+        background:
+          radial-gradient(circle at 78% 0%, #1b2d55 0, transparent 55%),
+          radial-gradient(rgba(130, 160, 220, 0.12) 1.5px, transparent 1.5px) 0 0 / 32px 32px,
+          #070b14;
+      }
+      .frame {
+        position: absolute;
+        inset: 28px;
+        border: 2px solid #1c2840;
+        border-radius: 18px;
+      }
+      .text {
+        position: absolute;
+        left: 84px;
+        top: 100px;
+        width: 760px;
+      }
+      .brand {
+        color: #f5a524;
+        font-weight: 700;
+        font-size: 30px;
+        letter-spacing: 0.22em;
+      }
+      h1 {
+        margin: 34px 0 0;
+        font-size: 56px;
+        line-height: 1.12;
+        font-weight: 700;
+      }
+      .accent {
+        color: #f5a524;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 34px;
+      }
+      .tag {
+        padding: 8px 16px;
+        border: 2px solid #1c2840;
+        border-radius: 999px;
+        background: #0c1322;
+        font-size: 20px;
+        color: #8494b0;
+      }
+      .tag b {
+        color: #3ccf91;
+      }
+      .url {
+        position: absolute;
+        left: 84px;
+        bottom: 62px;
+        font-size: 24px;
+        color: #8494b0;
+      }
+      .url span {
+        color: #d9e3f4;
+      }
+      svg {
+        position: absolute;
+        right: 66px;
+        top: 120px;
+      }
+      .tooth {
+        fill: #1c2840;
+      }
+      .on {
+        fill: #f5a524;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame"></div>
+    <div class="text">
+      <div class="brand">RATCHET STATION</div>
+      <h1>You hack it.<br />We patch it.<br /><span class="accent">It only gets tighter.</span></h1>
+      <div class="tags">
+        <span class="tag"><b>●</b> live target</span>
+        <span class="tag">OWASP Top 10 (2025)</span>
+        <span class="tag">first blood</span>
+        
+      </div>
+    </div>
+    <div class="url"><span>ratchetstation.dev</span> · github.com/Curtis-Thomas/ratchet-station</div>
+    <svg id="wheel" width="370" height="370" viewBox="0 0 260 260" role="img" aria-label="A ratchet wheel"></svg>
+    <script>
+      // Same geometry as src/components/RatchetWheel.tsx: 90 teeth, one per day.
+      const svg = document.getElementById("wheel");
+      const NS = "http://www.w3.org/2000/svg";
+      const C = 130, OUTER = 118, INNER = 100, N = 90, STEP = 360 / N;
+      const half = (STEP * Math.PI) / 360;
+      const p = (r, a) => `${(C + r * Math.sin(a)).toFixed(2)},${(C - r * Math.cos(a)).toFixed(2)}`;
+      const points = [p(INNER, -half), p(OUTER, half * 0.55), p(INNER + 2, half)].join(" ");
+      const hub = document.createElementNS(NS, "circle");
+      Object.entries({ cx: C, cy: C, r: INNER - 1, fill: "#0c1322", stroke: "#1c2840", "stroke-width": 2 }).forEach(([k, v]) => {
+        hub.setAttribute(k, v);
+      });
+      svg.append(hub);
+      for (let i = 0; i < N; i++) {
+        const t = document.createElementNS(NS, "polygon");
+        t.setAttribute("points", points);
+        t.setAttribute("transform", `rotate(${i * STEP} ${C} ${C})`);
+        t.setAttribute("class", i < 62 ? "tooth on" : "tooth");
+        svg.append(t);
+      }
+      const label = (y, size, fill, text) => {
+        const el = document.createElementNS(NS, "text");
+        Object.entries({ x: C, y, "text-anchor": "middle", "font-size": size, fill, "font-weight": 700 }).forEach(([k, v]) => {
+          el.setAttribute(k, v);
+        });
+        el.textContent = text;
+        svg.append(el);
+      };
+      label(C - 2, 40, "#d9e3f4", "HACK");
+      label(C + 26, 14, "#8494b0", "before it's");
+      label(C + 46, 14, "#f5a524", "HARDENED");
+    </script>
+  </body>
+</html>

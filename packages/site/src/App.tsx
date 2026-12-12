@@ -1,4 +1,5 @@
 import { RatchetWheel } from "./components/RatchetWheel";
+import { FAQ } from "./content";
 import raw from "./data/frontier.json";
 import { HARDENED_DAYS, hallOfFame, parseGameData, REPO, versionState } from "./data/model";
 
@@ -37,6 +38,7 @@ export function App({ now = new Date() }: { now?: Date }) {
           <a href="#hall">Hall of fame</a>
           <a href="#rules">Rules</a>
           <a href="#contribute">Contribute</a>
+          <a href="#faq">FAQ</a>
           <a href={REPO}>GitHub</a>
         </nav>
       </header>
@@ -298,6 +300,20 @@ docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`}</code>
             </a>
             .
           </p>
+        </section>
+
+        <section id="faq" className="panel">
+          <h2>Questions</h2>
+          <div className="faq">
+            {FAQ.map((f) => (
+              <details key={f.q}>
+                <summary>
+                  <h3>{f.q}</h3>
+                </summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
 

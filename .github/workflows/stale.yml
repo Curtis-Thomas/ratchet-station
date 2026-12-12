@@ -23,7 +23,7 @@ jobs:
           days-before-pr-close: -1
           stale-issue-label: stale
           # Claims are a permanent record; never auto-close them.
-          exempt-issue-labels: "type:hack-claim,security,first-blood,legend,good-first-hack"
+          exempt-issue-labels: "type:hack-claim,security,first-blood,legend,good-first-hack,pinned"
           stale-issue-message: >
             Thanks for opening this. There has been no activity for 60 days, so
             I'm marking it as stale to keep the tracker tidy. If it is still

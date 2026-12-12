@@ -270,6 +270,29 @@ th {
   color: var(--text);
 }
 
+.faq details {
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+.faq details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  cursor: pointer;
+}
+.faq summary h3 {
+  display: inline;
+  margin: 0;
+  font-size: 1rem;
+}
+.faq summary::marker {
+  color: var(--accent);
+}
+.faq p {
+  margin: 0.5rem 0 0.2rem;
+  color: var(--muted);
+}
+
 .steps {
   margin: 0;
   padding-left: 1.4rem;
