@@ -1,13 +1,48 @@
 <!DOCTYPE html>
 <!--
-  Source of public/og.png (the og:image and the GitHub social preview), 1280x640.
-  Re-render after editing, from packages/site:
+  Source of public/og.png (the og:image, README banner and GitHub social preview), 1280x640.
+  Uses the site's own fonts from node_modules (run `pnpm install` first) and the tokens
+  in src/styles.css. Re-render after editing, from packages/site:
     msedge --headless --hide-scrollbars --window-size=1280,640 --screenshot=public/og.png og/og.html
+  then copy public/og.png to docs/assets/banner.png.
 -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <style>
+      @font-face {
+        font-family: "Saira Stencil One";
+        src: url("../node_modules/@fontsource/saira-stencil-one/files/saira-stencil-one-latin-400-normal.woff2")
+          format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow";
+        font-weight: 400;
+        src: url("../node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Semi Condensed";
+        font-weight: 500;
+        src: url("../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-500-normal.woff2")
+          format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Semi Condensed";
+        font-weight: 600;
+        src: url("../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2")
+          format("woff2");
+      }
+      :root {
+        --orbit: #0a1424;
+        --hull-deep: #0c1729;
+        --seam: #24385a;
+        --seam-soft: #1a2a46;
+        --beta: #ece6d6;
+        --beta-dim: #b9bfcc;
+        --instrument: #8c9ab3;
+        --kapton: #f5a524;
+        --telemetry: #5fd3a0;
+      }
       html,
       body {
         margin: 0;
@@ -17,125 +52,146 @@
       }
       body {
         position: relative;
-        color: #d9e3f4;
-        font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-        background:
-          radial-gradient(circle at 78% 0%, #1b2d55 0, transparent 55%),
-          radial-gradient(rgba(130, 160, 220, 0.12) 1.5px, transparent 1.5px) 0 0 / 32px 32px,
-          #070b14;
+        color: var(--beta);
+        font-family: "Barlow", sans-serif;
+        background-color: var(--orbit);
+        background-image:
+          radial-gradient(1px 1px at 22px 34px, rgba(236, 230, 214, 0.55), transparent),
+          radial-gradient(1px 1px at 141px 92px, rgba(236, 230, 214, 0.35), transparent),
+          radial-gradient(1.5px 1.5px at 203px 181px, rgba(236, 230, 214, 0.45), transparent),
+          radial-gradient(1px 1px at 77px 213px, rgba(236, 230, 214, 0.28), transparent),
+          radial-gradient(ellipse 70% 60% at 82% -5%, rgba(64, 104, 180, 0.34), transparent 70%);
+        background-size:
+          240px 240px,
+          240px 240px,
+          240px 240px,
+          240px 240px,
+          100% 100%;
       }
       .frame {
         position: absolute;
         inset: 28px;
-        border: 2px solid #1c2840;
-        border-radius: 18px;
+        border: 2px solid var(--seam-soft);
+        border-top-color: var(--seam);
+        border-radius: 6px;
       }
       .text {
         position: absolute;
         left: 84px;
-        top: 100px;
+        top: 86px;
         width: 760px;
       }
       .brand {
-        color: #f5a524;
-        font-weight: 700;
-        font-size: 30px;
-        letter-spacing: 0.22em;
+        color: var(--kapton);
+        font: 400 34px / 1 "Saira Stencil One", sans-serif;
+        letter-spacing: 0.02em;
       }
       h1 {
         margin: 34px 0 0;
-        font-size: 56px;
-        line-height: 1.12;
-        font-weight: 700;
+        font: 400 70px / 1.02 "Saira Stencil One", sans-serif;
+        color: var(--beta);
+      }
+      h1 span {
+        display: block;
       }
       .accent {
-        color: #f5a524;
+        color: var(--kapton);
       }
       .tags {
         display: flex;
-        flex-wrap: wrap;
         gap: 12px;
-        margin-top: 34px;
+        margin-top: 36px;
       }
       .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         padding: 8px 16px;
-        border: 2px solid #1c2840;
-        border-radius: 999px;
-        background: #0c1322;
-        font-size: 20px;
-        color: #8494b0;
+        border: 2px solid var(--seam-soft);
+        border-radius: 3px;
+        background: var(--hull-deep);
+        color: var(--beta-dim);
+        font: 500 23px "Barlow Semi Condensed", sans-serif;
       }
-      .tag b {
-        color: #3ccf91;
+      .dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--telemetry);
+        box-shadow: 0 0 0 4px rgba(95, 211, 160, 0.2);
       }
-      .url {
+      .links {
         position: absolute;
         left: 84px;
         bottom: 62px;
-        font-size: 24px;
-        color: #8494b0;
+        display: flex;
+        gap: 36px;
+        font: 500 25px "Barlow Semi Condensed", sans-serif;
+        color: var(--instrument);
       }
-      .url span {
-        color: #d9e3f4;
+      .links b {
+        color: var(--beta);
+        font-weight: 600;
       }
       svg {
         position: absolute;
-        right: 66px;
-        top: 120px;
+        right: 70px;
+        top: 128px;
       }
       .tooth {
-        fill: #1c2840;
+        fill: #22355a;
       }
       .on {
-        fill: #f5a524;
+        fill: var(--kapton);
       }
     </style>
   </head>
   <body>
     <div class="frame"></div>
     <div class="text">
-      <div class="brand">RATCHET STATION</div>
-      <h1>You hack it.<br />We patch it.<br /><span class="accent">It only gets tighter.</span></h1>
+      <div class="brand">Ratchet Station</div>
+      <h1>
+        <span>You hack it.</span><span>We patch it.</span><span class="accent">It only gets tighter.</span>
+      </h1>
       <div class="tags">
-        <span class="tag"><b>●</b> live target</span>
+        <span class="tag"><span class="dot"></span>Live target</span>
         <span class="tag">OWASP Top 10 (2025)</span>
-        <span class="tag">first blood</span>
-        
+        <span class="tag">First blood</span>
       </div>
     </div>
-    <div class="url"><span>ratchetstation.dev</span> · github.com/Curtis-Thomas/ratchet-station</div>
-    <svg id="wheel" width="370" height="370" viewBox="0 0 260 260" role="img" aria-label="A ratchet wheel"></svg>
+    <div class="links"><b>ratchetstation.dev</b><span>github.com/Curtis-Thomas/ratchet-station</span></div>
+    <svg id="wheel" width="360" height="360" viewBox="0 0 260 260" role="img" aria-label="A ratchet wheel"></svg>
     <script>
       // Same geometry as src/components/RatchetWheel.tsx: 90 teeth, one per day.
       const svg = document.getElementById("wheel");
       const NS = "http://www.w3.org/2000/svg";
-      const C = 130, OUTER = 118, INNER = 100, N = 90, STEP = 360 / N;
+      const C = 130,
+        OUTER = 118,
+        INNER = 100,
+        N = 90,
+        STEP = 360 / N;
       const half = (STEP * Math.PI) / 360;
       const p = (r, a) => `${(C + r * Math.sin(a)).toFixed(2)},${(C - r * Math.cos(a)).toFixed(2)}`;
       const points = [p(INNER, -half), p(OUTER, half * 0.55), p(INNER + 2, half)].join(" ");
+      const set = (el, attrs) => {
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      };
       const hub = document.createElementNS(NS, "circle");
-      Object.entries({ cx: C, cy: C, r: INNER - 1, fill: "#0c1322", stroke: "#1c2840", "stroke-width": 2 }).forEach(([k, v]) => {
-        hub.setAttribute(k, v);
-      });
+      set(hub, { cx: C, cy: C, r: INNER - 1, fill: "#0c1729", stroke: "#24385a", "stroke-width": 1.5 });
       svg.append(hub);
       for (let i = 0; i < N; i++) {
         const t = document.createElementNS(NS, "polygon");
-        t.setAttribute("points", points);
-        t.setAttribute("transform", `rotate(${i * STEP} ${C} ${C})`);
-        t.setAttribute("class", i < 62 ? "tooth on" : "tooth");
+        set(t, { points, transform: `rotate(${i * STEP} ${C} ${C})`, class: i < 62 ? "tooth on" : "tooth" });
         svg.append(t);
       }
-      const label = (y, size, fill, text) => {
+      const label = (y, font, fill, text) => {
         const el = document.createElementNS(NS, "text");
-        Object.entries({ x: C, y, "text-anchor": "middle", "font-size": size, fill, "font-weight": 700 }).forEach(([k, v]) => {
-          el.setAttribute(k, v);
-        });
+        set(el, { x: C, y, "text-anchor": "middle", fill, style: `font: ${font}` });
         el.textContent = text;
         svg.append(el);
       };
-      label(C - 2, 40, "#d9e3f4", "HACK");
-      label(C + 26, 14, "#8494b0", "before it's");
-      label(C + 46, 14, "#f5a524", "HARDENED");
+      label(C + 6, '400 44px "Saira Stencil One"', "#ece6d6", "Hack it");
+      label(C + 34, '500 16px "Barlow Semi Condensed"', "#f5a524", "before it's hardened");
     </script>
   </body>
 </html>
