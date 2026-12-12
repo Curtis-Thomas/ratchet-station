@@ -49,6 +49,11 @@
   color: "ffd700"
   description: "Broke a version that had been hardened (unbroken for 90 days)"
 
+# Pinned invitations (never auto-closed)
+- name: "pinned"
+  color: "f5a524"
+  description: "Pinned invitation or announcement; exempt from the stale bot"
+
 # Difficulty and beginners
 - name: "good-first-hack"
   color: "7057ff"

@@ -64,6 +64,8 @@ The private proof for the claimed vulnerability must pass before the fix (it pro
   - **Legend check:** if the old version's days unbroken (launch to `capturedAt`) were ≥ 90, add a `legends` entry (`handle`, `version`, `claimIssue`, `brokeAt`, `daysHeld`).
   - New version: `status: "frontier"`, `launchedAt: null`, the **unclaimed** flags carried over with `sha256: null` and `firstBlood: null`. The patched flag is not carried over.
   - If the new version would have **no flags left**, stop and tell the maintainer: a version needs at least one new challenge first (use `challenge-designer`).
+- `README.md`: the frontier badge label, the "Frontier vN is live" callout and the challenges table must match the new frontier (no hints about the patched hole beyond its OWASP category).
+- The pinned "Frontier vN is live" invite issue: draft an update (new version, unclaimed flags) for the maintainer to confirm; never edit it without that confirmation.
 - Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. All green before going on.
 
 ## Step 6: commit (local)

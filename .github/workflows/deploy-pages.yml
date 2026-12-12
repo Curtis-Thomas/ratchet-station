@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily rebuild keeps the prerendered day count, llms.txt and sitemap current.
+  schedule:
+    - cron: "7 0 * * *"
   workflow_dispatch:
 
 permissions:

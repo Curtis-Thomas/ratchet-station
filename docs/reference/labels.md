@@ -19,6 +19,7 @@ Defined in [`.github/labels.yml`](../../.github/labels.yml) and synced by the `l
 | `first-blood` | Earliest valid claim for a flag on a version | Maintainer, from race order |
 | `legend` | Broke a version unbroken for 90+ days | Maintainer |
 | `good-first-hack` | A good starting point for beginners | Maintainer |
+| `pinned` | A pinned invitation or announcement; the stale bot never closes it | Maintainer |
 | `difficulty:easy` … `difficulty:insane` | Challenge difficulty | Maintainer |
 | `owasp:A01-access-control`, `owasp:A05-injection`, `owasp:A07-authentication` | OWASP Top 10 (2025) category | Maintainer |
 | `security` | Real issue outside the game | Maintainer |
