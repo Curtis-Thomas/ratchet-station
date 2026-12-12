@@ -194,6 +194,18 @@ importers:
 
   packages/site:
     dependencies:
+      '@fontsource/barlow':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/barlow-semi-condensed':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/saira-stencil-one':
+        specifier: ^5.3.1
+        version: 5.3.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -471,6 +483,18 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/barlow-semi-condensed@5.3.1':
+    resolution: {integrity: sha512-Yhp9eZeIW1jqcDDjxipJgK6PoVu0yk80TJbQQR45NEdJny9A9EanULALvAQoh3IKKk/67HTUDkFVl63QHZh89A==}
+
+  '@fontsource/barlow@5.3.1':
+    resolution: {integrity: sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA==}
+
+  '@fontsource/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+
+  '@fontsource/saira-stencil-one@5.3.1':
+    resolution: {integrity: sha512-c+a5Adhm7nF53xCwBpSFqM29vZstgoWdQC8cK4m9g2ISXsZ0j4IWpyjRPa8e7QcwgNCktkCaHomijqbQ+J9+Cg==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -1176,6 +1200,14 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/barlow-semi-condensed@5.3.1': {}
+
+  '@fontsource/barlow@5.3.1': {}
+
+  '@fontsource/jetbrains-mono@5.3.1': {}
+
+  '@fontsource/saira-stencil-one@5.3.1': {}
 
   '@hono/node-server@2.1.11(hono@4.13.24)':
     dependencies:

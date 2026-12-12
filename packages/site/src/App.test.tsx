@@ -17,6 +17,18 @@ describe("App", () => {
     expect(html.match(/unclaimed/g)?.length).toBe(3);
   });
 
+  it("shows difficulty as a gauge and labels every stacked cell", () => {
+    expect(html).toContain("gauge gauge-medium");
+    expect(html.match(/class="on"/g)?.length).toBe(4); // medium (2) + easy (1) + easy (1)
+    for (const label of ["OWASP 2025", "Difficulty", "Status"])
+      expect(html).toContain(`data-label="${label}"`);
+  });
+
+  it("offers a way in when the hall of fame is empty", () => {
+    if (raw.versions.every((v) => v.flags.every((f) => !f.firstBlood)))
+      expect(html).toContain("The first name here could be yours.");
+  });
+
   it("links every issue form", () => {
     for (const t of ["hack-claim", "challenge-idea", "writeup", "game-bug"])
       expect(html).toContain(`template=${t}.yml`);
