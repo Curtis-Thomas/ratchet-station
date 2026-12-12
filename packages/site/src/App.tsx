@@ -1,3 +1,5 @@
+import { CopyButton } from "./components/CopyButton";
+import { Difficulty } from "./components/Difficulty";
 import { RatchetWheel } from "./components/RatchetWheel";
 import { FAQ } from "./content";
 import raw from "./data/frontier.json";
@@ -7,6 +9,10 @@ const data = parseGameData(raw);
 const issue = (template: string) => `${REPO}/issues/new?template=${template}`;
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+const RUN_LOCALLY = `git clone ${REPO}.git && cd ratchet-station
+docker build -f packages/station/Dockerfile -t ratchet-station .
+docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`;
 
 export function App({ now = new Date() }: { now?: Date }) {
   const frontier = data.versions.find((v) => v.status === "frontier");
@@ -24,14 +30,17 @@ export function App({ now = new Date() }: { now?: Date }) {
     else if (state.hardened)
       caption = `${frontier.version} is hardened. Whoever breaks it becomes a Legend.`;
     else
-      caption = `${frontier.version} has held for ${state.daysUnbroken} days. At ${HARDENED_DAYS} it is hardened.`;
+      caption = `${frontier.version} has held for ${state.daysUnbroken} ${state.daysUnbroken === 1 ? "day" : "days"}. At ${HARDENED_DAYS} it is hardened.`;
   }
 
   return (
     <>
+      <a className="skip" href="#top">
+        Skip to content
+      </a>
       <header className="topbar">
-        <a className="brand" href="#top">
-          RATCHET STATION
+        <a className="brand" href="#top" aria-label="Ratchet Station, back to top">
+          Ratchet Station
         </a>
         <nav aria-label="Sections">
           <a href="#frontier">Frontier</a>
@@ -43,21 +52,19 @@ export function App({ now = new Date() }: { now?: Date }) {
         </nav>
       </header>
 
-      <main id="top">
+      <main id="top" tabIndex={-1}>
         <section className="hero">
-          <div>
-            <p className="eyebrow">Open-source hacking target · OWASP Top 10 (2025)</p>
+          <div className="hero-copy">
             <h1>
-              You hack it.
-              <br />
-              We patch it.
-              <br />
+              <span>You hack it.</span>
+              <span>We patch it.</span>
               <span className="accent">It only gets tighter.</span>
             </h1>
             <p className="lede">
-              Ratchet Station is a deliberately vulnerable orbital station. Capture a flag from the
-              live frontier and claim it for <strong>first blood</strong>. Every exploit becomes a
-              patch, and the next version goes live harder than the last.
+              Ratchet Station is an open-source, deliberately vulnerable orbital station built on
+              the OWASP Top 10 (2025). Capture a flag from the live frontier and claim it for{" "}
+              <strong>first blood</strong>. Every exploit becomes a patch, and the next version goes
+              live harder than the last.
             </p>
             <div className="ctas">
               {data.frontierUrl ? (
@@ -80,7 +87,7 @@ export function App({ now = new Date() }: { now?: Date }) {
           {frontier && state && (
             <RatchetWheel
               days={state.daysUnbroken}
-              label={`frontier ${frontier.version}`}
+              label={`Frontier ${frontier.version}`}
               caption={caption}
             />
           )}
@@ -88,18 +95,21 @@ export function App({ now = new Date() }: { now?: Date }) {
 
         {frontier && (
           <section id="frontier" className="panel">
-            <h2>
-              Frontier <span className="accent">{frontier.version}</span>
-            </h2>
+            <div className="panel-head">
+              <h2>Frontier {frontier.version}</h2>
+              {state?.launched && frontier.launchedAt && (
+                <p className="stamp">Live since {formatDate(frontier.launchedAt)}</p>
+              )}
+            </div>
             <p className="muted">
               One flag per category. The earliest valid claim for each flag takes first blood. Flags
               rotate on every deploy, and local copies only carry dummies.
             </p>
-            <table>
+            <table className="stack">
               <thead>
                 <tr>
                   <th scope="col">Target</th>
-                  <th scope="col">OWASP</th>
+                  <th scope="col">OWASP 2025</th>
                   <th scope="col">Difficulty</th>
                   <th scope="col">Status</th>
                 </tr>
@@ -107,20 +117,27 @@ export function App({ now = new Date() }: { now?: Date }) {
               <tbody>
                 {frontier.flags.map((f) => (
                   <tr key={f.id}>
-                    <td>{f.target}</td>
-                    <td>
-                      {f.owasp} {f.category}
+                    <th scope="row" className="target">
+                      {f.target}
+                    </th>
+                    <td data-label="OWASP 2025">
+                      <span>
+                        <span className="owasp">{f.owasp.replace(":2025", "")}</span> {f.category}
+                      </span>
                     </td>
-                    <td>
-                      <span className={`chip chip-${f.difficulty}`}>{f.difficulty}</span>
+                    <td data-label="Difficulty">
+                      <Difficulty level={f.difficulty} />
                     </td>
-                    <td>
+                    <td data-label="Status">
                       {f.firstBlood ? (
-                        <a className="blood" href={`${REPO}/issues/${f.firstBlood.claimIssue}`}>
-                          first blood: {f.firstBlood.handle}
+                        <a
+                          className="status status-blood"
+                          href={`${REPO}/issues/${f.firstBlood.claimIssue}`}
+                        >
+                          First blood: {f.firstBlood.handle}
                         </a>
                       ) : (
-                        <span className="open">unclaimed</span>
+                        <span className="status status-open">unclaimed</span>
                       )}
                     </td>
                   </tr>
@@ -128,12 +145,19 @@ export function App({ now = new Date() }: { now?: Date }) {
               </tbody>
             </table>
             {frontier.flags.some((f) => f.sha256) && (
-              <details className="hashes">
-                <summary>Flag SHA-256 (verify a claim)</summary>
+              <details className="disclosure hashes">
+                <summary>Flag hashes, to check a claim</summary>
+                <p className="muted">
+                  Each flag's SHA-256. Hash what you captured and compare before you claim.
+                </p>
                 <ul>
                   {frontier.flags.map((f) => (
                     <li key={f.id}>
-                      <span>{f.owasp}</span> <code>{f.sha256 ?? "not deployed"}</code>
+                      <span className="hash-id">{f.owasp.replace(":2025", "")}</span>
+                      <code>{f.sha256 ?? "not deployed"}</code>
+                      {f.sha256 && (
+                        <CopyButton text={f.sha256} label={`Copy the ${f.owasp} hash`} />
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -165,7 +189,7 @@ export function App({ now = new Date() }: { now?: Date }) {
             </li>
             <li>
               <strong>Watch it ratchet.</strong> Your exploit becomes a patch, a regression test and
-              your name below.
+              your name in the hall of fame.
             </li>
           </ol>
         </section>
@@ -176,16 +200,24 @@ export function App({ now = new Date() }: { now?: Date }) {
             <ul className="legends">
               {data.legends.map((l) => (
                 <li key={`${l.handle}@${l.version}`}>
-                  <span className="legend-mark">LEGEND</span> {l.handle} broke {l.version} after{" "}
-                  {l.daysHeld} days · <a href={`${REPO}/issues/${l.claimIssue}`}>#{l.claimIssue}</a>
+                  <span className="legend-mark">Legend</span> {l.handle} broke {l.version} after{" "}
+                  {l.daysHeld} days.{" "}
+                  <a href={`${REPO}/issues/${l.claimIssue}`}>Claim #{l.claimIssue}</a>
                 </li>
               ))}
             </ul>
           )}
           {hall.length === 0 ? (
-            <p className="empty">No first blood yet. The first name here could be yours.</p>
+            <div className="empty">
+              <p>No first blood yet. The first name here could be yours.</p>
+              {data.frontierUrl && (
+                <a className="button button-ghost" href={data.frontierUrl}>
+                  Attack the frontier
+                </a>
+              )}
+            </div>
           ) : (
-            <table>
+            <table className="stack">
               <thead>
                 <tr>
                   <th scope="col">Handle</th>
@@ -197,17 +229,20 @@ export function App({ now = new Date() }: { now?: Date }) {
               <tbody>
                 {hall.map((e) => (
                   <tr key={`${e.version}-${e.flag.id}`}>
-                    <td>
+                    <th scope="row" className="target">
                       {legendHandles.has(`${e.handle}@${e.version}`) && (
-                        <span className="legend-mark">LEGEND</span>
+                        <span className="legend-mark">Legend</span>
                       )}{" "}
                       <a href={`${REPO}/issues/${e.claimIssue}`}>{e.handle}</a>
+                    </th>
+                    <td data-label="Version">{e.version}</td>
+                    <td data-label="Flag">
+                      <span>
+                        <span className="owasp">{e.flag.owasp.replace(":2025", "")}</span>{" "}
+                        {e.flag.target}
+                      </span>
                     </td>
-                    <td>{e.version}</td>
-                    <td>
-                      {e.flag.owasp} {e.flag.target}
-                    </td>
-                    <td>{formatDate(e.capturedAt)}</td>
+                    <td data-label="Captured">{formatDate(e.capturedAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -222,31 +257,38 @@ export function App({ now = new Date() }: { now?: Date }) {
             their write-ups linked. Start here if you are new.
           </p>
           {retired.length === 0 ? (
-            <p className="empty">No retired versions yet. v1 retires when its first flag falls.</p>
+            <div className="empty">
+              <p>No retired versions yet. v1 retires when its first flag falls.</p>
+            </div>
           ) : (
             <ul className="levels">
               {retired.map((v) => (
                 <li key={v.version}>
-                  <strong>{v.version}</strong> · {v.flags.map((f) => f.owasp).join(", ")} ·{" "}
-                  <a href={`${REPO}/tree/${v.version}`}>source</a> ·{" "}
-                  <a href={`${REPO}/issues?q=label%3Atype%3Awriteup+${v.version}`}>write-ups</a>
+                  <strong>{v.version}</strong>
+                  <span className="muted">{v.flags.map((f) => f.owasp).join(", ")}</span>
+                  <a href={`${REPO}/tree/${v.version}`}>Source</a>
+                  <a href={`${REPO}/issues?q=label%3Atype%3Awriteup+${v.version}`}>Write-ups</a>
                 </li>
               ))}
             </ul>
           )}
-          <pre className="cmd">
-            <code>{`git clone ${REPO}.git && cd ratchet-station
-docker build -f packages/station/Dockerfile -t ratchet-station .
-docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`}</code>
-          </pre>
+          <div className="terminal">
+            <div className="terminal-bar">
+              <span>Run any version locally</span>
+              <CopyButton text={RUN_LOCALLY} label="Copy the commands to run the station locally" />
+            </div>
+            <pre>
+              <code>{RUN_LOCALLY}</code>
+            </pre>
+          </div>
         </section>
 
         <section id="rules" className="panel">
           <h2>Rules of engagement</h2>
           <div className="columns">
             <div>
-              <h3 className="ok">In scope</h3>
-              <ul>
+              <h3 className="in">In scope</h3>
+              <ul className="scope scope-in">
                 <li>The station app on the frontier, over HTTPS on port 443</li>
                 <li>The source code, and your own local copy</li>
                 <li>
@@ -256,17 +298,17 @@ docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`}</code>
               </ul>
             </div>
             <div>
-              <h3 className="bad">Out of scope</h3>
-              <ul>
+              <h3 className="out">Out of scope</h3>
+              <ul className="scope scope-out">
                 <li>The server, its other ports, the host and the hosting provider</li>
                 <li>GitHub, this repo, the maintainer's accounts and other players</li>
                 <li>Denial of service and social engineering</li>
               </ul>
             </div>
           </div>
-          <p>
+          <p className="callout">
             Got code execution? Take the flag and stop.{" "}
-            <a href={`${REPO}/blob/main/RULES.md`}>Full rules and safe harbour</a>.
+            <a href={`${REPO}/blob/main/RULES.md`}>Full rules and safe harbour</a>
           </p>
         </section>
 
@@ -275,30 +317,27 @@ docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`}</code>
           <p className="muted">
             No pull requests. Everything happens through issues, and every contribution is credited.
           </p>
-          <div className="cards">
-            <a className="card" href={issue("hack-claim.yml")}>
+          <div className="hatches">
+            <a className="hatch hatch-primary" href={issue("hack-claim.yml")}>
               <strong>Hack claim</strong>
               <span>Captured a frontier flag? Claim first blood.</span>
             </a>
-            <a className="card" href={issue("challenge-idea.yml")}>
+            <a className="hatch" href={issue("challenge-idea.yml")}>
               <strong>Challenge idea</strong>
               <span>Suggest the next vulnerability or level.</span>
             </a>
-            <a className="card" href={issue("writeup.yml")}>
+            <a className="hatch" href={issue("writeup.yml")}>
               <strong>Write-up</strong>
               <span>Teach others how a retired version fell.</span>
             </a>
-            <a className="card" href={issue("game-bug.yml")}>
+            <a className="hatch" href={issue("game-bug.yml")}>
               <strong>Game bug</strong>
               <span>The site or setup is broken (not a hack).</span>
             </a>
           </div>
           <p className="muted">
-            New to web hacking? Look for{" "}
-            <a href={`${REPO}/labels/good-first-hack`}>
-              <code>good-first-hack</code>
-            </a>
-            .
+            New to web hacking? Look for the{" "}
+            <a href={`${REPO}/labels/good-first-hack`}>good-first-hack</a> label.
           </p>
         </section>
 
@@ -306,11 +345,11 @@ docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`}</code>
           <h2>Questions</h2>
           <div className="faq">
             {FAQ.map((f) => (
-              <details key={f.q}>
+              <details key={f.q} className="disclosure">
                 <summary>
                   <h3>{f.q}</h3>
                 </summary>
-                <p>{f.a}</p>
+                <p className="answer">{f.a}</p>
               </details>
             ))}
           </div>
@@ -318,11 +357,15 @@ docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station`}</code>
       </main>
 
       <footer>
-        <span>
-          Ratchet Station · MIT licensed · old versions are vulnerable on purpose: never deploy them
+        <p className="footer-note">
+          Ratchet Station is MIT licensed. Old versions are vulnerable on purpose: never deploy them
           publicly.
-        </span>
-        <a href={`${REPO}/security/policy`}>Report a real security problem</a>
+        </p>
+        <nav className="footer-links" aria-label="Project">
+          <a href={REPO}>Source on GitHub</a>
+          <a href={`${REPO}/blob/main/RULES.md`}>Rules</a>
+          <a href={`${REPO}/security/policy`}>Report a real security problem</a>
+        </nav>
       </footer>
     </>
   );
