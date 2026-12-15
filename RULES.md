@@ -34,6 +34,7 @@ The container has no outbound network access, a read-only filesystem and resourc
 - Open a [hack claim issue](https://github.com/Curtis-Thomas/ratchet-station/issues/new?template=hack-claim.yml) with the flag, steps and a write-up.
 - The **earliest valid claim** for each flag on each version wins first blood. The issue's creation time decides.
 - Flags rotate on every deploy. Flags from local copies are dummies and never verify.
+- **Flags are for players.** The maintainer and the project's own agents know where the vulnerabilities are, so they never file hack claims and never take first blood. Their playtesting happens on local copies only.
 - A version that stays unbroken for **90 days** is declared hardened. Whoever breaks a hardened version becomes a **Legend**.
 
 ## Real security problems
