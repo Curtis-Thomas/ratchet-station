@@ -23,6 +23,9 @@ Defined in [`.github/labels.yml`](../../.github/labels.yml) and synced by the `l
 | `difficulty:easy` … `difficulty:insane` | Challenge difficulty | Maintainer |
 | `owasp:A01-access-control`, `owasp:A05-injection`, `owasp:A07-authentication` | OWASP Top 10 (2025) category | Maintainer |
 | `security` | Real issue outside the game | Maintainer |
+| `help wanted` | Extra attention is welcome | Maintainer |
+| `good first issue` | Good for newcomers; listed on GitHub's contribute page | Maintainer |
+| `accessibility` | Barrier affecting people with disabilities | Maintainer |
 | `dependencies` | Dependabot | Dependabot |
 | `stale` | No recent activity (claims are exempt) | Stale workflow |
 
