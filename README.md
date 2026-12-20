@@ -51,10 +51,15 @@ New to web hacking? Start with the easy flags and look for [`good-first-hack`](h
 ## Run it locally
 
 ```sh
-git clone https://github.com/Curtis-Thomas/ratchet-station.git && cd ratchet-station
+git clone https://github.com/Curtis-Thomas/ratchet-station.git
+cd ratchet-station
 docker build -f packages/station/Dockerfile -t ratchet-station .
 docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station
 ```
+
+Then open <http://localhost:8080>. Local copies use dummy flags.
+
+On Windows, use Docker Desktop with the WSL2 backend. Windows PowerShell 5.1 does not support `&&` (PowerShell 7, Git Bash and WSL do), so paste commands one line at a time there. If you clone inside WSL, keep the checkout in the Linux filesystem, for example `~/ratchet-station`: builds there are much faster than from `/mnt/c`.
 
 ## Contribute
 
