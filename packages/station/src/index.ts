@@ -11,9 +11,13 @@ serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (info) => 
     `Ratchet Station ${config.version} listening on ${info.address}:${info.port} with ${mode}`,
   );
   if (!config.production) {
-    console.log(
-      "Practice mode: the bridge PIN is random on every start. Set COMMANDER_PIN to fix it.",
-    );
+    if (process.env.COMMANDER_PIN === undefined) {
+      console.log(
+        `Practice mode: the bridge PIN is ${config.commanderPin} (random on every start).`,
+      );
+    } else {
+      console.log("Practice mode: the bridge PIN is the COMMANDER_PIN you set.");
+    }
   }
 });
 

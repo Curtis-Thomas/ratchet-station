@@ -6,7 +6,7 @@ The deliberately vulnerable Ratchet Station target. **Every vulnerability in the
 
 ```bash
 pnpm --filter @ratchet-station/station dev
-# http://localhost:8080 — the bridge PIN is printed on startup
+# http://localhost:8080 - the bridge PIN is printed in the startup log
 ```
 
 Local and test builds use fixed dummy flags like `RATCHET{dummy-a01-local-practice-flag}`. Only the live frontier carries real flags, injected from environment variables at deploy time.

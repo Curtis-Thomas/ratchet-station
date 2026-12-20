@@ -56,6 +56,10 @@ docker build -f packages/station/Dockerfile -t ratchet-station .
 docker run --rm -p 8080:8080 -e NODE_ENV=development ratchet-station
 ```
 
+Then open http://localhost:8080. In practice mode the random bridge PIN is printed in the startup log; pass `-e COMMANDER_PIN=1234` to fix it yourself.
+
+Tested on Linux and on macOS (Apple silicon). On Apple silicon Docker Desktop builds the `linux/amd64` image under emulation automatically, so the same commands work unchanged. The first build takes a few minutes while it downloads the base image and dependencies.
+
 ## Contribute
 
 There are no pull requests here. Everything happens through issues: [hack claims](https://github.com/Curtis-Thomas/ratchet-station/issues/new?template=hack-claim.yml), [challenge ideas](https://github.com/Curtis-Thomas/ratchet-station/issues/new?template=challenge-idea.yml), [write-ups](https://github.com/Curtis-Thomas/ratchet-station/issues/new?template=writeup.yml) of retired versions and [game bugs](https://github.com/Curtis-Thomas/ratchet-station/issues/new?template=game-bug.yml). See [CONTRIBUTING.md](./CONTRIBUTING.md).
