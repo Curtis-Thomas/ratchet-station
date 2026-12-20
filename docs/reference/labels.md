@@ -21,7 +21,7 @@ Defined in [`.github/labels.yml`](../../.github/labels.yml) and synced by the `l
 | `good-first-hack` | A good starting point for beginners | Maintainer |
 | `pinned` | A pinned invitation or announcement; the stale bot never closes it | Maintainer |
 | `difficulty:easy` … `difficulty:insane` | Challenge difficulty | Maintainer |
-| `owasp:A01-access-control`, `owasp:A05-injection`, `owasp:A07-authentication` | OWASP Top 10 (2025) category | Maintainer |
+| `owasp:A01-access-control`, `owasp:A04-cryptographic`, `owasp:A05-injection`, `owasp:A07-authentication` | OWASP Top 10 (2025) category | Maintainer |
 | `security` | Real issue outside the game | Maintainer |
 | `dependencies` | Dependabot | Dependabot |
 | `stale` | No recent activity (claims are exempt) | Stale workflow |

@@ -6,12 +6,14 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { CLIENT_JS, STYLE_CSS } from "./assets.js";
 import { hashPassword, RateLimiter, Sessions, safeEqual, verifyPassword } from "./auth.js";
 import { CargoManifest, cargoRows } from "./cargo.js";
+import { CommsArchive } from "./comms.js";
 import type { StationConfig } from "./config.js";
 import { type CrewMember, openStation, toCrewMember } from "./db.js";
 import {
   bridgeAccessPage,
   bridgePage,
   cargoPage,
+  commsPage,
   crewPage,
   homePage,
   layout,
@@ -41,6 +43,7 @@ function sha256(value: string): string {
 export function createApp(config: StationConfig): StationApp {
   const station = openStation(config);
   const manifest = new CargoManifest(cargoRows(config));
+  const comms = new CommsArchive(config);
   const sessions = new Sessions();
   const pinLimiter = new RateLimiter(5, 60_000);
   const loginLimiter = new RateLimiter(20, 60_000);
@@ -49,6 +52,7 @@ export function createApp(config: StationConfig): StationApp {
   const cargoInFlight = new Set<string>();
   const flagHashes = {
     a01: sha256(config.flags.a01),
+    a04: sha256(config.flags.a04),
     a05: sha256(config.flags.a05),
     a07: sha256(config.flags.a07),
   };
@@ -152,6 +156,7 @@ export function createApp(config: StationConfig): StationApp {
   app.get("/register", (c) => render(c, "Join", registerPage()));
   app.get("/bridge-access", (c) => render(c, "Bridge access", bridgeAccessPage()));
   app.get("/cargo", (c) => render(c, "Cargo", cargoPage()));
+  app.get("/comms", (c) => render(c, "Comms", commsPage()));
   app.get("/crew", (c) => (currentUser(c) ? render(c, "Crew", crewPage()) : c.redirect("/login")));
   app.get("/me", (c) => {
     const user = currentUser(c);
@@ -289,6 +294,20 @@ export function createApp(config: StationConfig): StationApp {
       return c.json({ error: "Manifest query failed", detail: result.error }, 500);
     }
     return c.json({ results: result.rows });
+  });
+
+  // Comms
+  app.get("/api/comms", (c) => c.json({ bursts: comms.bursts() }));
+
+  app.post("/api/comms/relay", async (c) => {
+    const body = await readBody(c);
+    const burst = typeof body.burst === "string" ? body.burst : "";
+    const result = comms.relay(burst);
+    if (result === "accepted") return c.json({ ok: true });
+    if (result === "bad-padding") {
+      return c.json({ error: "Relay rejected burst: bad padding." }, 400);
+    }
+    return c.json({ error: "Relay rejected burst: malformed burst." }, 400);
   });
 
   app.notFound((c) => {

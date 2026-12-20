@@ -27,6 +27,7 @@ a { color: var(--accent); }
 .msg.ok { color: var(--ok); }
 .muted { color: var(--muted); }
 .flag { font-size: 1.1rem; color: var(--ok); word-break: break-all; }
+.burst { word-break: break-all; }
 footer { max-width: 860px; margin: 3rem auto 2rem; padding: 0 1.25rem; color: var(--muted); font-size: 0.85rem; }
 `;
 
@@ -80,6 +81,20 @@ if (record) {
     const m = res.body;
     const rows = [["Callsign", m.callsign], ["Name", m.name], ["Role", m.role], ["Joined", m.joinedAt], ["Private log", m.privateLog || "(empty)"]];
     for (const [k, v] of rows) { const tr = el("tr"); tr.append(el("th", k), el("td", v)); record.append(tr); }
+  });
+}
+
+const commsBursts = $("#comms-bursts");
+if (commsBursts) {
+  api("/api/comms").then((res) => {
+    if (!res.ok) { commsBursts.replaceWith(el("p", res.body.error || "Could not load the comms archive.")); return; }
+    for (const b of res.body.bursts) {
+      const tr = el("tr");
+      tr.append(el("td", b.id), el("td", b.origin), el("td", b.receivedAt));
+      const td = el("td", b.ciphertext); td.className = "burst";
+      tr.append(td);
+      commsBursts.append(tr);
+    }
   });
 }
 

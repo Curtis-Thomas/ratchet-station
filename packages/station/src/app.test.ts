@@ -37,6 +37,7 @@ describe("config", () => {
     const config = loadConfig({
       NODE_ENV: "production",
       FLAG_A01: flag("a"),
+      FLAG_A04: flag("d"),
       FLAG_A05: flag("b"),
       FLAG_A07: flag("c"),
       COMMANDER_PIN: "0042",
@@ -52,6 +53,7 @@ describe("meta", () => {
     const body = await readJson(res);
     expect(body.version).toBe("v1");
     expect(body.flagSha256.a05).toBe(createHash("sha256").update(config.flags.a05).digest("hex"));
+    expect(body.flagSha256.a04).toBe(createHash("sha256").update(config.flags.a04).digest("hex"));
     expect(JSON.stringify(body)).not.toContain("RATCHET{");
   });
 
@@ -168,10 +170,33 @@ describe("cargo manifest", () => {
   });
 });
 
+describe("comms terminal", () => {
+  it("lists bursts without exposing a sealed burst", async () => {
+    const { request, config } = station();
+    const body = await readJson(await request("/api/comms"));
+    expect(body.bursts.length).toBeGreaterThan(0);
+    expect(JSON.stringify(body)).not.toContain(config.flags.a04);
+    for (const burst of body.bursts) {
+      expect(burst.ciphertext).toMatch(/^[A-Za-z0-9+/]+={0,2}$/);
+    }
+  });
+
+  it("accepts a listed burst at the relay and rejects malformed input", async () => {
+    const { request } = station();
+    const body = await readJson(await request("/api/comms"));
+    const accepted = await request("/api/comms/relay", json({ burst: body.bursts[0].ciphertext }));
+    expect(accepted.status).toBe(200);
+    const malformed = await request("/api/comms/relay", json({ burst: "not a burst!!" }));
+    expect(malformed.status).toBe(400);
+    const missing = await request("/api/comms/relay", json({}));
+    expect(missing.status).toBe(400);
+  });
+});
+
 describe("pages", () => {
   it("renders the public pages", async () => {
     const { request } = station();
-    for (const path of ["/", "/login", "/register", "/bridge-access", "/cargo"]) {
+    for (const path of ["/", "/login", "/register", "/bridge-access", "/cargo", "/comms"]) {
       const res = await request(path);
       expect(res.status, path).toBe(200);
       expect(await res.text()).toContain("RATCHET STATION");

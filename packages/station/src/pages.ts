@@ -16,8 +16,8 @@ export function layout(
   version: string,
 ): string {
   const nav = user
-    ? `<a href="/crew">Crew</a><a href="/cargo">Cargo</a><a href="/bridge">Bridge</a>`
-    : `<a href="/cargo">Cargo</a><a href="/login">Sign in</a><a href="/register">Join as visitor</a><a href="/bridge-access">Bridge access</a>`;
+    ? `<a href="/crew">Crew</a><a href="/cargo">Cargo</a><a href="/comms">Comms</a><a href="/bridge">Bridge</a>`
+    : `<a href="/cargo">Cargo</a><a href="/comms">Comms</a><a href="/login">Sign in</a><a href="/register">Join as visitor</a><a href="/bridge-access">Bridge access</a>`;
   const who = user
     ? `<span class="who">${escapeHtml(user.callsign)} · ${escapeHtml(user.role)}</span><button class="link" id="logout" type="button">sign out</button>`
     : "";
@@ -113,6 +113,15 @@ export function cargoPage(): string {
 <div class="msg" role="alert"></div>
 </form>
 <div class="panel"><table><thead><tr><th>Code</th><th>Description</th><th>Origin</th><th>Destination</th><th>Mass (kg)</th></tr></thead><tbody id="cargo-results"></tbody></table></div>`;
+}
+
+export function commsPage(): string {
+  return `<h1>Station comms</h1>
+<div class="panel">
+  <p>Downlinked bursts awaiting relay. Sealed bursts arrive encrypted and stay sealed until a partner station relays them on.</p>
+  <p class="muted">The relay check accepts a burst only when its padding is well formed; anything else is rejected.</p>
+</div>
+<div class="panel"><table><thead><tr><th>Burst</th><th>Origin</th><th>Received</th><th>Ciphertext</th></tr></thead><tbody id="comms-bursts"></tbody></table></div>`;
 }
 
 export function bridgePage(flag: string): string {
