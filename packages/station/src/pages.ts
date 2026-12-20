@@ -16,7 +16,7 @@ export function layout(
   version: string,
 ): string {
   const nav = user
-    ? `<a href="/crew">Crew</a><a href="/cargo">Cargo</a><a href="/bridge">Bridge</a>`
+    ? `<a href="/crew">Crew</a><a href="/cargo">Cargo</a><a href="/stores">Stores</a><a href="/bridge">Bridge</a>`
     : `<a href="/cargo">Cargo</a><a href="/login">Sign in</a><a href="/register">Join as visitor</a><a href="/bridge-access">Bridge access</a>`;
   const who = user
     ? `<span class="who">${escapeHtml(user.callsign)} · ${escapeHtml(user.role)}</span><button class="link" id="logout" type="button">sign out</button>`
@@ -42,7 +42,7 @@ export function homePage(): string {
   return `<h1>Welcome aboard</h1>
 <div class="panel">
   <p>Ratchet Station keeps its crew records, cargo manifest and bridge controls on this terminal.</p>
-  <p class="muted">Visitors may register, browse the public cargo manifest and see the crew roster. The bridge is for the commander only.</p>
+  <p class="muted">Visitors may register, browse the public cargo manifest and see the crew roster. Signed-in crew can pick up duties in the stores. The bridge is for the commander only.</p>
 </div>`;
 }
 
@@ -113,6 +113,18 @@ export function cargoPage(): string {
 <div class="msg" role="alert"></div>
 </form>
 <div class="panel"><table><thead><tr><th>Code</th><th>Description</th><th>Origin</th><th>Destination</th><th>Mass (kg)</th></tr></thead><tbody id="cargo-results"></tbody></table></div>`;
+}
+
+export function storesPage(): string {
+  return `<h1>Station stores</h1>
+<div class="panel">
+<p>Your balance: <span id="chits">0</span> chits</p>
+<p class="muted">Complete station duties to earn chits, then spend them here. The sealed salvage locker is priced on the station manifest: <span id="locker-price"></span> chits.</p>
+<button id="locker" type="button">Open the sealed salvage locker</button>
+<div class="msg" role="alert" id="stores-msg"></div>
+<p class="flag" id="locker-contents"></p>
+</div>
+<div class="panel"><table><thead><tr><th>Duty</th><th>Pay (chits)</th><th>Status</th><th></th></tr></thead><tbody id="duties"></tbody></table></div>`;
 }
 
 export function bridgePage(flag: string): string {

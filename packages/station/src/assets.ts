@@ -100,4 +100,43 @@ if (cargoForm) {
     }
   });
 }
+
+const dutiesBody = $("#duties");
+if (dutiesBody) {
+  const storesMsg = $("#stores-msg");
+  const post = (path, body) => api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  async function loadStores() {
+    const res = await api("/api/stores");
+    if (!res.ok) { storesMsg.textContent = res.body.error || "Could not load stores."; return; }
+    $("#chits").textContent = res.body.chits;
+    $("#locker-price").textContent = res.body.lockerPrice;
+    dutiesBody.textContent = "";
+    for (const duty of res.body.duties) {
+      const tr = el("tr");
+      tr.append(el("td", duty.title), el("td", duty.pay), el("td", duty.status));
+      const td = el("td");
+      if (duty.status === "available" || duty.status === "assigned") {
+        const button = el("button", duty.status === "assigned" ? "Mark complete" : "Accept");
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          storesMsg.textContent = "";
+          const done = await post(duty.status === "assigned" ? "/api/shifts/complete" : "/api/shifts/accept", { duty: duty.code });
+          if (!done.ok) { storesMsg.textContent = done.body.error || "Request failed."; return; }
+          await loadStores();
+        });
+        td.append(button);
+      }
+      tr.append(td);
+      dutiesBody.append(tr);
+    }
+  }
+  $("#locker").addEventListener("click", async () => {
+    storesMsg.textContent = "";
+    const res = await post("/api/stores/locker", {});
+    if (!res.ok) { storesMsg.textContent = res.body.error || "Request failed."; return; }
+    $("#locker-contents").textContent = res.body.contents;
+    await loadStores();
+  });
+  loadStores();
+}
 `;

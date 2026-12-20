@@ -29,6 +29,7 @@ docker run --rm -p 8080:8080 -e NODE_ENV=development -e COMMANDER_PIN=1234 ratch
 | `src/config.ts` | Flags and PIN from the environment; refuses to start in production with dummy flags. |
 | `src/db.ts` | Crew database and seed. |
 | `src/cargo.ts` | Cargo manifest in a worker thread (so a runaway query can be killed). |
+| `src/shifts.ts` | Station duty roster and the stores locker price. |
 | `src/auth.ts` | Password hashing, sessions, rate limiters. |
 | `src/app.ts` | Hono routes. |
 | `src/pages.ts`, `src/assets.ts` | Server-rendered HTML, CSS and client JS. |

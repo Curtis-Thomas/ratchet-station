@@ -8,7 +8,7 @@ export interface StationConfig {
   /** Behind a reverse proxy that appends the client address to X-Forwarded-For. */
   trustProxy: boolean;
   secureCookies: boolean;
-  flags: { a01: string; a05: string; a07: string };
+  flags: { a01: string; a05: string; a06: string; a07: string };
   commanderPin: string;
   maxCrew: number;
   /** Restart the process after this many minutes so the station resets. 0 disables. */
@@ -27,6 +27,7 @@ export function loadConfig(env: Env = process.env): StationConfig {
   const flags = {
     a01: env.FLAG_A01 ?? "RATCHET{dummy-a01-local-practice-flag}",
     a05: env.FLAG_A05 ?? "RATCHET{dummy-a05-local-practice-flag}",
+    a06: env.FLAG_A06 ?? "RATCHET{dummy-a06-local-practice-flag}",
     a07: env.FLAG_A07 ?? "RATCHET{dummy-a07-local-practice-flag}",
   };
   const commanderPin = env.COMMANDER_PIN ?? String(randomInt(0, 10_000)).padStart(4, "0");

@@ -38,6 +38,7 @@ describe("config", () => {
       NODE_ENV: "production",
       FLAG_A01: flag("a"),
       FLAG_A05: flag("b"),
+      FLAG_A06: flag("d"),
       FLAG_A07: flag("c"),
       COMMANDER_PIN: "0042",
     });
@@ -52,6 +53,7 @@ describe("meta", () => {
     const body = await readJson(res);
     expect(body.version).toBe("v1");
     expect(body.flagSha256.a05).toBe(createHash("sha256").update(config.flags.a05).digest("hex"));
+    expect(body.flagSha256.a06).toBe(createHash("sha256").update(config.flags.a06).digest("hex"));
     expect(JSON.stringify(body)).not.toContain("RATCHET{");
   });
 
@@ -165,6 +167,74 @@ describe("cargo manifest", () => {
   it("limits search length", async () => {
     const { request } = station();
     expect((await request(`/api/cargo?q=${"a".repeat(201)}`)).status).toBe(400);
+  });
+});
+
+describe("stores and duties", () => {
+  it("requires sign-in and starts a visitor on 100 chits with duties available", async () => {
+    const { request } = station();
+    expect((await request("/api/stores")).status).toBe(401);
+    expect((await request("/stores")).status).toBe(302);
+    const cookie = await register(request, "worker");
+    const page = await request("/stores", { headers: { cookie } });
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("Station stores");
+    const body = await readJson(await request("/api/stores", { headers: { cookie } }));
+    expect(body.chits).toBe(100);
+    expect(body.lockerPrice).toBe(1000);
+    expect(body.duties).toHaveLength(6);
+    expect(
+      body.duties.every(
+        (d: { status: string; pay: number }) => d.status === "available" && d.pay === 50,
+      ),
+    ).toBe(true);
+  });
+
+  it("pays 50 chits for the first completion of an accepted duty, once per duty on the roster", async () => {
+    const { request } = station();
+    const cookie = await register(request, "hand");
+    const accept = await request(
+      "/api/shifts/accept",
+      json({ duty: "scrubber-check" }, { cookie }),
+    );
+    expect(accept.status).toBe(200);
+    expect(
+      (await request("/api/shifts/accept", json({ duty: "scrubber-check" }, { cookie }))).status,
+    ).toBe(409);
+    const done = await readJson(
+      await request("/api/shifts/complete", json({ duty: "scrubber-check" }, { cookie })),
+    );
+    expect(done.chits).toBe(150);
+    const stores = await readJson(await request("/api/stores", { headers: { cookie } }));
+    expect(stores.duties.find((d: { code: string }) => d.code === "scrubber-check").status).toBe(
+      "completed",
+    );
+  });
+
+  it("cannot complete a duty that was never accepted, or one belonging to someone else", async () => {
+    const { request } = station();
+    const cookie = await register(request, "solo");
+    expect(
+      (await request("/api/shifts/complete", json({ duty: "comms-log" }, { cookie }))).status,
+    ).toBe(404);
+    expect(
+      (await request("/api/shifts/accept", json({ duty: "not-a-duty" }, { cookie }))).status,
+    ).toBe(400);
+    const other = await register(request, "other");
+    await request("/api/shifts/accept", json({ duty: "comms-log" }, { cookie: other }));
+    expect(
+      (await request("/api/shifts/complete", json({ duty: "comms-log" }, { cookie }))).status,
+    ).toBe(404);
+  });
+
+  it("does not open the sealed salvage locker without enough chits", async () => {
+    const { request, config } = station();
+    const cookie = await register(request, "poor");
+    const res = await request("/api/stores/locker", json({}, { cookie }));
+    expect(res.status).toBe(402);
+    expect(await res.text()).not.toContain(config.flags.a06);
+    const stores = await readJson(await request("/api/stores", { headers: { cookie } }));
+    expect(stores.chits).toBe(100);
   });
 });
 

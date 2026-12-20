@@ -1,6 +1,6 @@
 # The live frontier: Caddy (TLS on 443) in front of the station container.
 #
-# Secrets come from deploy/.env (gitignored): FLAG_A01, FLAG_A05, FLAG_A07,
+# Secrets come from deploy/.env (gitignored): FLAG_A01, FLAG_A05, FLAG_A06, FLAG_A07,
 # COMMANDER_PIN and FRONTIER_DOMAIN. Generate them with deploy/new-flags.sh.
 #
 # Networks:

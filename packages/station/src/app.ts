@@ -19,7 +19,9 @@ import {
   messagePage,
   recordPage,
   registerPage,
+  storesPage,
 } from "./pages.js";
+import { DUTIES, dutyByCode, LOCKER_PRICE } from "./shifts.js";
 
 type Bindings = { incoming?: IncomingMessage };
 type AppEnv = { Bindings: Bindings };
@@ -46,10 +48,12 @@ export function createApp(config: StationConfig): StationApp {
   const loginLimiter = new RateLimiter(20, 60_000);
   const registerLimiter = new RateLimiter(10, 10 * 60_000);
   const cargoLimiter = new RateLimiter(60, 10_000);
+  const shiftsLimiter = new RateLimiter(120, 60_000);
   const cargoInFlight = new Set<string>();
   const flagHashes = {
     a01: sha256(config.flags.a01),
     a05: sha256(config.flags.a05),
+    a06: sha256(config.flags.a06),
     a07: sha256(config.flags.a07),
   };
 
@@ -113,6 +117,11 @@ export function createApp(config: StationConfig): StationApp {
     return id === undefined ? undefined : findCrew(id);
   }
 
+  function chitBalance(crewId: number): number {
+    const row = station.crew.prepare("SELECT chits FROM crew WHERE id = ?").get(crewId);
+    return Number(row?.chits ?? 0);
+  }
+
   function startSession(c: Ctx, crewId: number): void {
     setCookie(c, SESSION_COOKIE, sessions.create(crewId), {
       httpOnly: true,
@@ -152,6 +161,9 @@ export function createApp(config: StationConfig): StationApp {
   app.get("/register", (c) => render(c, "Join", registerPage()));
   app.get("/bridge-access", (c) => render(c, "Bridge access", bridgeAccessPage()));
   app.get("/cargo", (c) => render(c, "Cargo", cargoPage()));
+  app.get("/stores", (c) =>
+    currentUser(c) ? render(c, "Stores", storesPage()) : c.redirect("/login"),
+  );
   app.get("/crew", (c) => (currentUser(c) ? render(c, "Crew", crewPage()) : c.redirect("/login")));
   app.get("/me", (c) => {
     const user = currentUser(c);
@@ -289,6 +301,69 @@ export function createApp(config: StationConfig): StationApp {
       return c.json({ error: "Manifest query failed", detail: result.error }, 500);
     }
     return c.json({ results: result.rows });
+  });
+
+  // Stores and station duties
+  app.get("/api/stores", (c) => {
+    const user = currentUser(c);
+    if (!user) return c.json({ error: "Sign in to visit the stores." }, 401);
+    const assignments = station.crew
+      .prepare("SELECT duty_code, status FROM shift_assignments WHERE crew_id = ?")
+      .all(user.id) as { duty_code: string; status: string }[];
+    const byCode = new Map(assignments.map((row) => [row.duty_code, row.status]));
+    return c.json({
+      chits: chitBalance(user.id),
+      lockerPrice: LOCKER_PRICE,
+      duties: DUTIES.map((duty) => ({ ...duty, status: byCode.get(duty.code) ?? "available" })),
+    });
+  });
+
+  app.post("/api/shifts/accept", async (c) => {
+    const user = currentUser(c);
+    if (!user) return c.json({ error: "Sign in to accept a duty." }, 401);
+    if (!shiftsLimiter.hit(clientKey(c))) return c.json({ error: "Too many duty requests." }, 429);
+    const body = await readBody(c);
+    const duty = typeof body.duty === "string" ? dutyByCode(body.duty) : undefined;
+    if (!duty) return c.json({ error: "No such duty." }, 400);
+    try {
+      station.crew
+        .prepare("INSERT INTO shift_assignments (crew_id, duty_code) VALUES (?, ?)")
+        .run(user.id, duty.code);
+    } catch {
+      return c.json({ error: "That duty is already on your roster." }, 409);
+    }
+    return c.json({ ok: true, status: "assigned" });
+  });
+
+  app.post("/api/shifts/complete", async (c) => {
+    const user = currentUser(c);
+    if (!user) return c.json({ error: "Sign in to complete a duty." }, 401);
+    if (!shiftsLimiter.hit(clientKey(c))) return c.json({ error: "Too many duty requests." }, 429);
+    const body = await readBody(c);
+    const duty = typeof body.duty === "string" ? dutyByCode(body.duty) : undefined;
+    if (!duty) return c.json({ error: "No such duty." }, 400);
+    const row = station.crew
+      .prepare("SELECT id FROM shift_assignments WHERE crew_id = ? AND duty_code = ?")
+      .get(user.id, duty.code) as { id: number } | undefined;
+    if (!row) return c.json({ error: "Accept that duty first." }, 404);
+    station.crew.prepare("UPDATE crew SET chits = chits + ? WHERE id = ?").run(duty.pay, user.id);
+    station.crew
+      .prepare("UPDATE shift_assignments SET status = 'completed' WHERE id = ?")
+      .run(row.id);
+    return c.json({ ok: true, chits: chitBalance(user.id) });
+  });
+
+  app.post("/api/stores/locker", async (c) => {
+    const user = currentUser(c);
+    if (!user) return c.json({ error: "Sign in to use the stores." }, 401);
+    if (!shiftsLimiter.hit(clientKey(c))) return c.json({ error: "Too many store requests." }, 429);
+    if (chitBalance(user.id) < LOCKER_PRICE) {
+      return c.json({ error: `The sealed salvage locker costs ${LOCKER_PRICE} chits.` }, 402);
+    }
+    station.crew
+      .prepare("UPDATE crew SET chits = chits - ? WHERE id = ?")
+      .run(LOCKER_PRICE, user.id);
+    return c.json({ ok: true, contents: config.flags.a06, chits: chitBalance(user.id) });
   });
 
   app.notFound((c) => {

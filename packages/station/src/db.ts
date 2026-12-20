@@ -83,7 +83,15 @@ export function openStation(config: StationConfig): Station {
       role TEXT NOT NULL,
       password_hash TEXT,
       private_log TEXT NOT NULL DEFAULT '',
-      joined_at TEXT NOT NULL DEFAULT (datetime('now'))
+      joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+      chits INTEGER NOT NULL DEFAULT 100
+    );
+    CREATE TABLE shift_assignments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      crew_id INTEGER NOT NULL,
+      duty_code TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'assigned',
+      UNIQUE (crew_id, duty_code)
     );
   `);
   const insertCrew = crew.prepare(

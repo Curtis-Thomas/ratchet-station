@@ -25,13 +25,14 @@ umask 077
   echo "FRONTIER_DOMAIN=$FRONTIER_DOMAIN"
   echo "FLAG_A01=$(flag)"
   echo "FLAG_A05=$(flag)"
+  echo "FLAG_A06=$(flag)"
   echo "FLAG_A07=$(flag)"
   echo "COMMANDER_PIN=$(pin)"
 } > .env
 chmod 600 .env
 
 echo "Wrote deploy/.env (mode 600). Public deploy record:"
-for name in FLAG_A01 FLAG_A05 FLAG_A07; do
+for name in FLAG_A01 FLAG_A05 FLAG_A06 FLAG_A07; do
   value=$(grep "^$name=" .env | cut -d= -f2-)
   printf '  %s sha256 %s\n' "$name" "$(printf '%s' "$value" | sha256sum | cut -d' ' -f1)"
 done
