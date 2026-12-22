@@ -81,7 +81,7 @@ security 0 open · check email for private reports
 Reply `go`, `go 1,3`, `details 2`, or edit the plan ("skip 3").
 ```
 
-Rules: one line per item; age for claims in hours when under a day; mark race leaders; give a reason for any `unavailable`; `(+n)` deltas from `diff`, or `(first run)`. If buckets 1–8 are empty, write "Nothing needs you today", still show the frontier line and stats, and offer a wrap.
+Rules: one line per item; age for claims in hours when under a day; mark race leaders; give a reason for any `unavailable`; `(+n)` deltas from `diff`, or `(first run)`. If buckets 1–8 are empty, write "Nothing needs you today", still show the frontier line and stats, then spend the session on traffic instead of offering a wrap. Check the open directory PRs (status is in `.claude/today/drafts/directories/` and project memory), find active lists not yet tried, and draft submissions or site discoverability fixes. Promotion stays GitHub-only. Every PR or comment that comes out of this goes on the numbered confirmation list like any other outward action.
 
 **Wait for the reply. Do nothing else until it arrives.**
 
